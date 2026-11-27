@@ -21,7 +21,7 @@ npm run build    # tsc -b && vite build
 npm run lint     # eslint (must pass clean — CI-equivalent gate)
 npm test         # vitest: tool calculations, PDFs and user journeys
 npm run preview  # serve the production build
-npm run deploy   # publish dist/ to gh-pages
+npm run deploy   # build, then publish dist/ to gh-pages (writes CNAME and .nojekyll)
 ```
 
 Run `npm run lint` and `npm run build` before considering a change done. Two
@@ -34,6 +34,12 @@ synchronously in an effect body; do it in the event handler instead).
 
 React 19 · TypeScript · Vite 8 · React Router 7 · Tailwind CSS v4 ·
 react-hook-form · Fetchfully (HTTP client). Deployed to GitHub Pages.
+
+The custom domain, `duowork.tech`, is written on every publish by gh-pages'
+`--cname` flag, in both `npm run deploy` and `.github/workflows/deploy.yml`.
+Each publish replaces the whole `gh-pages` branch, so without the flag a build
+that lacked `public/CNAME` would silently drop the domain. If the domain ever
+changes, update all three places.
 
 ## The design handoff is the source of truth
 
