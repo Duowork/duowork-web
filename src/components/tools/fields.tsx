@@ -1,5 +1,6 @@
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { CaretDown } from "@phosphor-icons/react";
+import { formatNumberInput } from "../../lib/tools/number-input";
 
 /** Tool form controls. These sit on carbon, so they use `.dw-field` as is. */
 
@@ -62,6 +63,7 @@ type CommonProps = {
 
 type TextFieldProps = CommonProps & {
   type?: "text" | "email" | "tel" | "date";
+  /** "decimal" also groups thousands as the person types: 2000 becomes 2,000. */
   inputMode?: "text" | "decimal" | "email" | "tel" | "url";
   autoComplete?: string;
   /** The id of a <datalist> of suggestions; typing anything else is fine. */
@@ -83,18 +85,49 @@ export function TextField({
   autoComplete = "off",
   list,
 }: TextFieldProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const caretRef = useRef<number | null>(null);
+  const formatsNumbers = inputMode === "decimal";
+
+  // Once the formatted value is on screen, put the cursor back where it belongs.
+  useLayoutEffect(() => {
+    if (caretRef.current === null || !inputRef.current) return;
+    inputRef.current.setSelectionRange(caretRef.current, caretRef.current);
+    caretRef.current = null;
+  }, [value]);
+
+  const change = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!formatsNumbers) {
+      onChange(event.target.value);
+      return;
+    }
+    const input = event.target;
+    const next = formatNumberInput(
+      input.value,
+      input.selectionStart ?? input.value.length,
+      value,
+      (event.nativeEvent as InputEvent).inputType,
+    );
+    // When a keystroke changes nothing (a letter, a typed comma) React simply
+    // puts the old value back with the cursor at the end. Restoring it later,
+    // in a frame, would race the next keystroke and misplace digits.
+    caretRef.current = next.caret;
+    onChange(next.value);
+  };
+
   return (
     <FieldShell label={label} optional={optional} hint={hint} error={error} className={className}>
       {(aria) => (
         <input
           {...aria}
+          ref={inputRef}
           type={type}
           inputMode={inputMode}
           autoComplete={autoComplete}
           list={list}
           value={value}
           placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={change}
           onBlur={onBlur}
           className="dw-field"
         />

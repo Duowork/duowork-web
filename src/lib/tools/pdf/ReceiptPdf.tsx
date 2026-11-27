@@ -1,7 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReceiptView } from "../receipt";
 import { FONT_FAMILY } from "./fonts";
-import PdfLockup from "./PdfLockup";
+import PdfMark from "./PdfMark";
 
 /** Keep in step with components/tools/ReceiptPaper.tsx, its on-screen twin. */
 
@@ -72,7 +72,7 @@ const compact = StyleSheet.create({
 /** 80mm, the common thermal roll. Height follows the content. */
 const COMPACT_WIDTH = 227;
 
-function CompactReceipt({ view }: { view: ReceiptView }) {
+function CompactReceipt({ view, brand }: { view: ReceiptView; brand: string | null }) {
   return (
     <Page size={{ width: COMPACT_WIDTH }} style={compact.page}>
       {view.logo && <Image src={view.logo} style={compact.logo} />}
@@ -114,13 +114,13 @@ function CompactReceipt({ view }: { view: ReceiptView }) {
         <Text style={[base.muted, compact.centered, compact.section]}>{view.notes}</Text>
       )}
       <View style={{ alignItems: "flex-end", marginTop: 12 }}>
-        <PdfLockup width={52} />
+        <PdfMark brand={brand} width={52} />
       </View>
     </Page>
   );
 }
 
-function StandardReceipt({ view }: { view: ReceiptView }) {
+function StandardReceipt({ view, brand }: { view: ReceiptView; brand: string | null }) {
   return (
     <Page size="A4" style={standard.page}>
       <View style={standard.header}>
@@ -178,19 +178,19 @@ function StandardReceipt({ view }: { view: ReceiptView }) {
       )}
 
       <View style={standard.signature} fixed>
-        <PdfLockup width={66} />
+        <PdfMark brand={brand} width={66} />
       </View>
     </Page>
   );
 }
 
-export default function ReceiptPdf({ view }: { view: ReceiptView }) {
+export default function ReceiptPdf({ view, brand = null }: { view: ReceiptView; brand?: string | null }) {
   return (
     <Document title={`Receipt ${view.number}`} author={view.from.name}>
       {view.layout === "compact" ? (
-        <CompactReceipt view={view} />
+        <CompactReceipt view={view} brand={brand} />
       ) : (
-        <StandardReceipt view={view} />
+        <StandardReceipt view={view} brand={brand} />
       )}
     </Document>
   );

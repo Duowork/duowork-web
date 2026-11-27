@@ -2,6 +2,7 @@ import { Copy, Printer } from "@phosphor-icons/react";
 import { FREELANCE_NOTES } from "../../data/tool-notes";
 import { DRAFT_NOTICE } from "../../data/tools";
 import { useDraft } from "../../hooks/useDraft";
+import { useBrandLogo } from "../../hooks/useBrandLogo";
 import { useFieldErrors } from "../../hooks/useFieldErrors";
 import { copyText } from "../../lib/tools/files";
 import {
@@ -15,7 +16,8 @@ import {
   type FreelanceResult,
 } from "../../lib/tools/freelance";
 import { CURRENCIES, formatMoney, formatScaled, type CurrencyCode } from "../../lib/tools/money";
-import DuoworkLockup from "./DuoworkLockup";
+import BrandField from "./BrandField";
+import PrintoutMark from "./PrintoutMark";
 import ToolActions from "./ToolActions";
 import Workbench from "./Workbench";
 import { FieldGroup, FieldRow, SelectField, TextField } from "./fields";
@@ -24,7 +26,15 @@ const CURRENCY_OPTIONS = CURRENCIES.map(({ code, label }) => ({ value: code, lab
 
 const LABEL = "text-[11px] font-medium tracking-[0.02em] text-ink-60";
 
-function RatePanel({ result, draft }: { result: FreelanceResult; draft: FreelanceDraft }) {
+function RatePanel({
+  result,
+  draft,
+  brand,
+}: {
+  result: FreelanceResult;
+  draft: FreelanceDraft;
+  brand: string | null;
+}) {
   const money = (minor: number) => formatMoney(minor, draft.currency);
   const hours = (thousandths: number) => formatScaled(thousandths);
 
@@ -108,7 +118,7 @@ function RatePanel({ result, draft }: { result: FreelanceResult; draft: Freelanc
       <p className="mt-5 mb-0 text-[13px] text-ink-60">{FREELANCE_NOTES.disclaimer}</p>
 
       <div className="mt-8 flex justify-end">
-        <DuoworkLockup className="w-[84px]" />
+        <PrintoutMark brand={brand} />
       </div>
     </article>
   );
@@ -116,6 +126,7 @@ function RatePanel({ result, draft }: { result: FreelanceResult; draft: Freelanc
 
 export default function FreelanceEditor() {
   const [draft, setDraft] = useDraft<FreelanceDraft>("duowork-tools:freelance:v1", createFreelanceDraft);
+  const [brand, setBrand] = useBrandLogo();
 
   const errors = validateFreelance(draft);
   const { errorFor, touch, attempt, reset } = useFieldErrors(errors);
@@ -238,6 +249,8 @@ export default function FreelanceEditor() {
           {...field("projectHours")}
         />
       </FieldGroup>
+
+      <BrandField value={brand} onChange={setBrand} />
     </form>
   );
 
@@ -247,7 +260,7 @@ export default function FreelanceEditor() {
       sampleNote={pristine ? "An example using the figures in grey. Yours replace them as you type." : undefined}
       preview={
         result ? (
-          <RatePanel result={result} draft={shown} />
+          <RatePanel result={result} draft={shown} brand={brand} />
         ) : (
           <p className="dw-no-print m-0 rounded-sm border border-dashed border-paper-40 p-6 text-[15px] text-paper-70">
             Add the income you want and how you work, and your rates appear here.

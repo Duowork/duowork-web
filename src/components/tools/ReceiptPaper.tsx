@@ -1,10 +1,10 @@
 import type { ReceiptView } from "../../lib/tools/receipt";
-import DuoworkLockup from "./DuoworkLockup";
+import PrintoutMark from "./PrintoutMark";
 
 const LABEL = "text-[11px] font-medium tracking-[0.02em] text-ink-60";
 
 /** The on-screen receipt. Keep in step with lib/tools/pdf/ReceiptPdf.tsx. */
-export default function ReceiptPaper({ view }: { view: ReceiptView }) {
+export default function ReceiptPaper({ view, brand = null }: { view: ReceiptView; brand?: string | null }) {
   if (view.layout === "compact") {
     return (
       <article
@@ -59,7 +59,7 @@ export default function ReceiptPaper({ view }: { view: ReceiptView }) {
         )}
 
         <div className="mt-5 flex justify-end">
-          <DuoworkLockup className="w-[64px]" />
+          <PrintoutMark brand={brand} size="small" />
         </div>
       </article>
     );
@@ -133,7 +133,7 @@ export default function ReceiptPaper({ view }: { view: ReceiptView }) {
         )}
 
         <div className="mt-8 flex justify-end">
-          <DuoworkLockup className="w-[84px]" />
+          <PrintoutMark brand={brand} />
         </div>
       </article>
     </div>

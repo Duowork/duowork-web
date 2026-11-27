@@ -2,6 +2,7 @@ import { Copy, Printer } from "@phosphor-icons/react";
 import { MARGIN_METRICS, marginExplainer } from "../../data/tool-notes";
 import { DRAFT_NOTICE } from "../../data/tools";
 import { useDraft } from "../../hooks/useDraft";
+import { useBrandLogo } from "../../hooks/useBrandLogo";
 import { useFieldErrors } from "../../hooks/useFieldErrors";
 import { copyText } from "../../lib/tools/files";
 import {
@@ -21,7 +22,8 @@ import {
   parseAmount,
   type CurrencyCode,
 } from "../../lib/tools/money";
-import DuoworkLockup from "./DuoworkLockup";
+import BrandField from "./BrandField";
+import PrintoutMark from "./PrintoutMark";
 import ToolActions from "./ToolActions";
 import Workbench from "./Workbench";
 import { FieldGroup, FieldRow, SelectField, TextField } from "./fields";
@@ -44,7 +46,17 @@ function Bar({ label, value, width, tone }: { label: string; value: string; widt
   );
 }
 
-function MarginPanel({ result, currency, sample }: { result: MarginResult; currency: CurrencyCode; sample: MarginDraft }) {
+function MarginPanel({
+  result,
+  currency,
+  sample,
+  brand,
+}: {
+  result: MarginResult;
+  currency: CurrencyCode;
+  sample: MarginDraft;
+  brand: string | null;
+}) {
   const money = (minor: number) => formatMoney(minor, currency);
   const percent = (value: number | null) => (value === null ? "—" : formatPercent(value));
   const losing = result.profit < 0;
@@ -116,7 +128,7 @@ function MarginPanel({ result, currency, sample }: { result: MarginResult; curre
       )}
 
       <div className="mt-8 flex justify-end">
-        <DuoworkLockup className="w-[84px]" />
+        <PrintoutMark brand={brand} />
       </div>
     </article>
   );
@@ -124,6 +136,7 @@ function MarginPanel({ result, currency, sample }: { result: MarginResult; curre
 
 export default function MarginEditor() {
   const [draft, setDraft] = useDraft<MarginDraft>("duowork-tools:margin:v1", createMarginDraft);
+  const [brand, setBrand] = useBrandLogo();
 
   const errors = validateMargin(draft);
   const { errorFor, touch, attempt, reset } = useFieldErrors(errors);
@@ -203,6 +216,8 @@ export default function MarginEditor() {
           />
         </FieldRow>
       </FieldGroup>
+
+      <BrandField value={brand} onChange={setBrand} />
     </form>
   );
 
@@ -216,7 +231,7 @@ export default function MarginEditor() {
       }
       preview={
         result ? (
-          <MarginPanel result={result} currency={draft.currency} sample={shown} />
+          <MarginPanel result={result} currency={draft.currency} sample={shown} brand={brand} />
         ) : (
           <p className="dw-no-print m-0 rounded-sm border border-dashed border-paper-40 p-6 text-[15px] text-paper-70">
             Add what a unit costs you and what you sell it for, and your margin appears here.

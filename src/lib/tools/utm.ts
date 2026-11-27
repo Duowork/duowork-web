@@ -17,6 +17,8 @@ export type UtmResult = {
   replaced: string[];
   /** Values with capitals or spaces, which analytics treat as different. */
   inconsistent: UtmField[];
+  /** Required tags not filled in yet; the link isn't finished until it's empty. */
+  missing: UtmField[];
 };
 
 export type UtmErrors = Record<string, string>;
@@ -70,10 +72,14 @@ const parameterName = (pair: string) => {
   }
 };
 
-export function buildUtmUrl(draft: UtmDraft): UtmResult | null {
-  if (Object.keys(validateUtm(draft)).length > 0) return null;
+/**
+ * The link so far. Needs only a valid page address and adds whatever tags are
+ * filled in, so the preview grows as someone types; `missing` says what's left.
+ */
+export function composeUtmUrl(draft: UtmDraft): UtmResult | null {
+  const base = normaliseUrl(draft.url);
+  if (!base) return null;
 
-  const base = normaliseUrl(draft.url)!;
   const hashAt = base.indexOf("#");
   const hash = hashAt === -1 ? "" : base.slice(hashAt);
   const beforeHash = hashAt === -1 ? base : base.slice(0, hashAt);
@@ -92,12 +98,21 @@ export function buildUtmUrl(draft: UtmDraft): UtmResult | null {
   }));
   const added = params.map(({ key, value }) => `${key}=${encodeURIComponent(value)}`);
 
+  const query = [...kept, ...added].join("&");
+
   return {
-    url: `${path}?${[...kept, ...added].join("&")}${hash}`,
+    url: `${path}${query ? `?${query}` : ""}${hash}`,
     params,
     replaced: [...new Set(replaced)],
     inconsistent: params
       .filter(({ value }) => /[A-Z\s]/.test(value))
       .map(({ field }) => field),
+    missing: REQUIRED_UTM.filter((field) => !hasText(draft[field])),
   };
+}
+
+/** The finished link, or null until the address and every required tag are in. */
+export function buildUtmUrl(draft: UtmDraft): UtmResult | null {
+  if (Object.keys(validateUtm(draft)).length > 0) return null;
+  return composeUtmUrl(draft);
 }

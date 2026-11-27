@@ -6,6 +6,7 @@ import { SITE_META, TOOLS, relatedTools, searchTools } from "../../data/tools";
 import InvoiceGenerator from "./InvoiceGenerator";
 import QuotationGenerator from "./QuotationGenerator";
 import { addDaysISO, todayISO } from "../../lib/tools/dates";
+import { createDraft } from "../../lib/tools/document";
 import FreelanceRateCalculator from "./FreelanceRateCalculator";
 import PaymentReminderGenerator from "./PaymentReminderGenerator";
 import PayslipGenerator from "./PayslipGenerator";
@@ -288,6 +289,36 @@ describe("payment reminder generator", () => {
 });
 
 describe("UTM link builder", () => {
+  it("builds the link as you type and says what's still needed", async () => {
+    const user = userEvent.setup();
+    renderPage(<UtmBuilder />);
+
+    await user.type(screen.getByLabelText("Source"), "instagram");
+    expect(screen.getByText(/Start with the page address/)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Page address"), "shop.com/menu");
+    const panel = () => within(screen.getByRole("article", { name: "Your tracking link" }));
+    expect(panel().getByText("Your link so far")).toBeInTheDocument();
+    expect(panel().getByText("https://shop.com/menu?utm_source=instagram")).toBeInTheDocument();
+    expect(panel().getByText(/Add a medium and a campaign name to finish the link/)).toBeInTheDocument();
+    expect(panel().queryByRole("img", { name: "QR code of your tracking link" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Copy link/ }));
+    expect(await screen.findByText(/fixing before your link is ready/)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Medium"), "social");
+    await user.type(screen.getByLabelText("Campaign name"), "launch");
+    expect(panel().getByText("Your tracking link")).toBeInTheDocument();
+    expect(panel().getByRole("img", { name: "QR code of your tracking link" })).toBeInTheDocument();
+  });
+
+  it("explains an address it can't use", async () => {
+    const user = userEvent.setup();
+    renderPage(<UtmBuilder />);
+    await user.type(screen.getByLabelText("Page address"), "my shop");
+    expect(screen.getByText(/doesn't look like a web address yet/)).toBeInTheDocument();
+  });
+
   it("keeps the page's own parameters and copies the tracking link", async () => {
     const user = userEvent.setup();
     renderPage(<UtmBuilder />);
@@ -324,6 +355,76 @@ describe("freelance rate calculator", () => {
     expect(panel.getByText("Plus a 10% buffer")).toBeInTheDocument();
     expect(panel.queryByText("Project rate")).not.toBeInTheDocument();
     expect(panel.getByText(/Why not divide by every working hour/)).toBeInTheDocument();
+  });
+});
+
+describe("number fields", () => {
+  it("group thousands as you type, in every tool", async () => {
+    const user = userEvent.setup();
+    renderPage(<InvoiceGenerator />);
+    await user.type(screen.getByLabelText("Unit price"), "250000");
+    expect(screen.getByLabelText("Unit price")).toHaveValue("250,000");
+    await user.clear(screen.getByLabelText("Unit price"));
+    await user.type(screen.getByLabelText("Unit price"), "1234567.5");
+    expect(screen.getByLabelText("Unit price")).toHaveValue("1,234,567.5");
+  });
+
+  it("still add up correctly once formatted", async () => {
+    const user = userEvent.setup();
+    renderPage(<VatCalculator />);
+    await user.type(screen.getByLabelText("Price before VAT"), "20000");
+    expect(screen.getByLabelText("Price before VAT")).toHaveValue("20,000");
+    expect(results().getAllByText("₦21,500.00").length).toBeGreaterThan(0);
+  });
+
+  it("leave phone numbers alone", async () => {
+    const user = userEvent.setup();
+    renderPage(<PaymentReminderGenerator />);
+    await user.type(screen.getByLabelText(/Their WhatsApp number/), "08030000000");
+    expect(screen.getByLabelText(/Their WhatsApp number/)).toHaveValue("08030000000");
+  });
+});
+
+/** A real 1×1 PNG, standing in for an uploaded logo. */
+const LOGO =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+
+describe("printout branding", () => {
+  it("shows Duowork's mark until a logo is added, then the visitor's", () => {
+    const { unmount } = renderPage(<ProfitMarginCalculator />);
+    const panel = within(screen.getByRole("article", { name: "Your results" }));
+    expect(panel.getByRole("img", { name: "Duowork" })).toBeInTheDocument();
+    expect(screen.getByText(/Brand the printout/)).toHaveTextContent("(optional)");
+    unmount();
+
+    window.sessionStorage.setItem("duowork-tools:brand:v1", JSON.stringify(LOGO));
+    renderPage(<ProfitMarginCalculator />);
+    const branded = within(screen.getByRole("article", { name: "Your results" }));
+    expect(branded.queryByRole("img", { name: "Duowork" })).not.toBeInTheDocument();
+    expect(branded.getByRole("img", { name: "Your logo" })).toHaveAttribute("src", LOGO);
+  });
+
+  it("carries across tools, and can be removed", async () => {
+    const user = userEvent.setup();
+    window.sessionStorage.setItem("duowork-tools:brand:v1", JSON.stringify(LOGO));
+    renderPage(<ReceiptGenerator />);
+    expect(within(preview()).getByRole("img", { name: "Your logo" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Remove brand the printout" }));
+    expect(within(preview()).getByRole("img", { name: "Duowork" })).toBeInTheDocument();
+    expect(window.sessionStorage.getItem("duowork-tools:brand:v1")).toBe("null");
+  });
+
+  it("offers the business logo already on the invoice", async () => {
+    const user = userEvent.setup();
+    window.sessionStorage.setItem(
+      "duowork-tools:invoice:v1",
+      JSON.stringify({ ...JSON.parse(JSON.stringify(createDraft("invoice"))), logo: LOGO }),
+    );
+    renderPage(<InvoiceGenerator />);
+    await user.click(screen.getByRole("button", { name: "Use the logo above" }));
+    expect(within(preview()).queryByRole("img", { name: "Duowork" })).not.toBeInTheDocument();
+    expect(within(preview()).getByRole("img", { name: "Your logo" })).toBeInTheDocument();
   });
 });
 

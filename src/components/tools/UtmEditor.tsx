@@ -1,12 +1,14 @@
 import { ArrowSquareOut, Copy, QrCode } from "@phosphor-icons/react";
-import { UTM_CASE_NOTE, UTM_FIELD_NOTES } from "../../data/tool-notes";
+import { UTM_CASE_NOTE, UTM_FIELD_NOTES, UTM_PROGRESS } from "../../data/tool-notes";
 import { DRAFT_NOTICE } from "../../data/tools";
 import { useDraft } from "../../hooks/useDraft";
+import { useBrandLogo } from "../../hooks/useBrandLogo";
 import { useFieldErrors } from "../../hooks/useFieldErrors";
 import { copyText, downloadBlob, qrPngBlob } from "../../lib/tools/files";
 import { qrColours, qrMatrix, QUIET_ZONE } from "../../lib/tools/qr";
 import {
   buildUtmUrl,
+  composeUtmUrl,
   createUtmDraft,
   isUtmPristine,
   REQUIRED_UTM,
@@ -16,7 +18,8 @@ import {
   type UtmField,
   type UtmResult,
 } from "../../lib/tools/utm";
-import DuoworkLockup from "./DuoworkLockup";
+import BrandField from "./BrandField";
+import PrintoutMark from "./PrintoutMark";
 import QrImage from "./QrImage";
 import ToolActions from "./ToolActions";
 import Workbench from "./Workbench";
@@ -33,31 +36,50 @@ function linkMatrix(url: string) {
   }
 }
 
-function LinkPanel({ result }: { result: UtmResult }) {
-  const matrix = linkMatrix(result.url);
+/** "a source", "a medium and a campaign name", for the progress note. */
+function listMissing(fields: UtmField[]) {
+  const names = fields.map((field) => `a ${UTM_FIELD_NOTES[field].label.toLowerCase()}`);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+}
+
+function LinkPanel({ result, brand }: { result: UtmResult; brand: string | null }) {
+  const finished = result.missing.length === 0;
+  // No QR code of an unfinished link: it could end up printed.
+  const matrix = finished ? linkMatrix(result.url) : null;
 
   return (
     <article
       aria-label="Your tracking link"
       className="dw-paper rounded-sm bg-white p-[clamp(20px,4vw,32px)] text-carbon shadow-mock"
     >
-      <p className={`m-0 mb-2 ${LABEL}`}>Your tracking link</p>
-      <p className="m-0 rounded-lg border border-hairline-strong p-3 font-mono text-[13px] leading-relaxed break-all">
+      <p className={`m-0 mb-2 ${LABEL}`}>{finished ? UTM_PROGRESS.finished : UTM_PROGRESS.soFar}</p>
+      <p
+        className={`m-0 rounded-lg border p-3 font-mono text-[13px] leading-relaxed break-all ${
+          finished ? "border-hairline-strong" : "border-dashed border-ink-30 text-ink-80"
+        }`}
+      >
         {result.url}
       </p>
+      {!finished && (
+        <p className="mt-3 mb-0 rounded-xl bg-volt-tint p-3 text-[13px] text-ink-80">
+          {UTM_PROGRESS.finish(listMissing(result.missing))}
+        </p>
+      )}
 
-      <dl className="mt-5 mb-0 border-t border-carbon">
-        {result.params.map(({ key, value, field }) => (
-          <div
-            key={key}
-            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-x-4 gap-y-0.5 border-b border-hairline-strong py-2.5"
-          >
-            <dt className="font-mono text-[13px]">{key}</dt>
-            <dd className="m-0 text-right font-title text-[14px] font-medium wrap-anywhere">{value}</dd>
-            <dd className="col-span-2 m-0 text-[13px] text-ink-60">{UTM_FIELD_NOTES[field].hint}</dd>
-          </div>
-        ))}
-      </dl>
+      {result.params.length > 0 && (
+        <dl className="mt-5 mb-0 border-t border-carbon">
+          {result.params.map(({ key, value, field }) => (
+            <div
+              key={key}
+              className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-x-4 gap-y-0.5 border-b border-hairline-strong py-2.5"
+            >
+              <dt className="font-mono text-[13px]">{key}</dt>
+              <dd className="m-0 text-right font-title text-[14px] font-medium wrap-anywhere">{value}</dd>
+              <dd className="col-span-2 m-0 text-[13px] text-ink-60">{UTM_FIELD_NOTES[field].hint}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {result.replaced.length > 0 && (
         <p className="mt-4 mb-0 text-[13px] text-ink-80">
@@ -76,9 +98,11 @@ function LinkPanel({ result }: { result: UtmResult }) {
             <p className="m-0 max-w-[16ch] text-[13px] text-ink-60">Scan to test the link on your phone.</p>
           </div>
         ) : (
-          <p className="m-0 text-[13px] text-ink-60">This link is too long for a QR code.</p>
+          <p className="m-0 text-[13px] text-ink-60">
+            {finished ? "This link is too long for a QR code." : UTM_PROGRESS.qrLater}
+          </p>
         )}
-        <DuoworkLockup className="w-[84px]" />
+        <PrintoutMark brand={brand} />
       </div>
     </article>
   );
@@ -86,12 +110,14 @@ function LinkPanel({ result }: { result: UtmResult }) {
 
 export default function UtmEditor() {
   const [draft, setDraft] = useDraft<UtmDraft>("duowork-tools:utm:v1", createUtmDraft);
+  const [brand, setBrand] = useBrandLogo();
 
   const errors = validateUtm(draft);
   const { errorFor, touch, attempt, reset } = useFieldErrors(errors);
 
   const pristine = isUtmPristine(draft);
-  const result = buildUtmUrl(pristine ? SAMPLE_UTM : draft);
+  // The preview builds as the visitor types; exports wait for the finished link.
+  const result = pristine ? buildUtmUrl(SAMPLE_UTM) : composeUtmUrl(draft);
 
   const patch = (changes: Partial<UtmDraft>) =>
     setDraft((current) => ({ ...current, ...changes }));
@@ -159,6 +185,8 @@ export default function UtmEditor() {
       </FieldGroup>
 
       <FieldGroup legend="Extra detail">{(["content", "term"] as UtmField[]).map(tagField)}</FieldGroup>
+
+      <BrandField value={brand} onChange={setBrand} />
     </form>
   );
 
@@ -168,10 +196,10 @@ export default function UtmEditor() {
       sampleNote={pristine ? "An example link. Yours replaces it as you type." : undefined}
       preview={
         result ? (
-          <LinkPanel result={result} />
+          <LinkPanel result={result} brand={brand} />
         ) : (
           <p className="dw-no-print m-0 rounded-sm border border-dashed border-paper-40 p-6 text-[15px] text-paper-70">
-            Add the page, a source, a medium and a campaign name, and your link appears here.
+            {draft.url.trim() ? UTM_PROGRESS.badUrl(draft.url.trim()) : UTM_PROGRESS.start}
           </p>
         )
       }

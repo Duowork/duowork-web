@@ -24,29 +24,32 @@ async function save(element: ReactElement<DocumentProps>, fileName: string) {
   downloadBlob(await pdf(element).toBlob(), fileName);
 }
 
-/** Both resolve to a note about anything the PDF had to leave out, or "". */
-export async function saveDocumentPdf(source: DocumentView) {
+/**
+ * Each resolves to a note about anything the PDF had to leave out, or "".
+ * `brand` is the visitor's logo for the bottom-right corner; null keeps Duowork's.
+ */
+export async function saveDocumentPdf(source: DocumentView, brand: string | null = null) {
   const { view, dropped } = pdfSafeView(source);
   await save(
-    createElement(DocumentPdf, { view }) as ReactElement<DocumentProps>,
+    createElement(DocumentPdf, { view, brand }) as ReactElement<DocumentProps>,
     pdfFileName(view.title, view.number),
   );
   return droppedNotice(dropped);
 }
 
-export async function saveReceiptPdf(source: ReceiptView) {
+export async function saveReceiptPdf(source: ReceiptView, brand: string | null = null) {
   const { view, dropped } = pdfSafeView(source);
   await save(
-    createElement(ReceiptPdf, { view }) as ReactElement<DocumentProps>,
+    createElement(ReceiptPdf, { view, brand }) as ReactElement<DocumentProps>,
     pdfFileName("Receipt", view.number),
   );
   return droppedNotice(dropped);
 }
 
-export async function savePayslipPdf(source: PayslipView) {
+export async function savePayslipPdf(source: PayslipView, brand: string | null = null) {
   const { view, dropped } = pdfSafeView(source);
   await save(
-    createElement(PayslipPdf, { view }) as ReactElement<DocumentProps>,
+    createElement(PayslipPdf, { view, brand }) as ReactElement<DocumentProps>,
     payslipFileName(view),
   );
   return droppedNotice(dropped);

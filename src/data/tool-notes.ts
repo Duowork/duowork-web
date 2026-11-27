@@ -114,3 +114,25 @@ export const REMINDER_NOTES = {
   sendHint:
     "Nothing is sent from here. The buttons open WhatsApp or your email app with the message ready, and you press send.",
 };
+
+/** The optional logo that replaces Duowork's mark at the bottom right. */
+export const BRANDING = {
+  legend: "Branding",
+  label: "Brand the printout",
+  hint: "Your logo replaces the Duowork mark in the bottom-right corner, on screen, in print and in downloads. It applies to every tool in this tab. Leave it empty to keep Duowork's.",
+  addLabel: "Add your logo",
+  useAbove: "Use the logo above",
+};
+
+/** What the UTM preview says while the link is still being filled in. */
+export const UTM_PROGRESS = {
+  soFar: "Your link so far",
+  finished: "Your tracking link",
+  /** `items` reads like "a medium and a campaign name". */
+  finish: (items: string) =>
+    `Add ${items} to finish the link. Analytics needs a source, a medium and a campaign name to sort your visits.`,
+  qrLater: "The QR code appears once the link is finished.",
+  start: "Start with the page address, and your link builds here as you type.",
+  badUrl: (url: string) =>
+    `“${url}” doesn't look like a web address yet. Try something like yourbusiness.com/menu.`,
+};

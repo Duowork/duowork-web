@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildUtmUrl, createUtmDraft, isUtmPristine, SAMPLE_UTM, validateUtm, type UtmDraft } from "./utm";
+import {
+  buildUtmUrl,
+  composeUtmUrl,
+  createUtmDraft,
+  isUtmPristine,
+  SAMPLE_UTM,
+  validateUtm,
+  type UtmDraft,
+} from "./utm";
 
 const draftWith = (overrides: Partial<UtmDraft>): UtmDraft => ({
   ...createUtmDraft(),
@@ -53,6 +61,36 @@ describe("buildUtmUrl", () => {
     const parsed = new URL(result.url);
     expect(parsed.searchParams.get("utm_campaign")).toBe("₦5,000 off/today?");
     expect(parsed.searchParams.get("a")).toBe("1");
+  });
+});
+
+describe("composeUtmUrl", () => {
+  it("builds the link as the fields are filled in, saying what's missing", () => {
+    const blank = { ...createUtmDraft(), url: "shop.com/menu" };
+    expect(composeUtmUrl(blank)).toMatchObject({
+      url: "https://shop.com/menu",
+      missing: ["source", "medium", "campaign"],
+    });
+    expect(composeUtmUrl({ ...blank, source: "instagram" })).toMatchObject({
+      url: "https://shop.com/menu?utm_source=instagram",
+      missing: ["medium", "campaign"],
+    });
+    expect(composeUtmUrl({ ...blank, source: "instagram", medium: "social", campaign: "launch" })!.missing).toEqual([]);
+  });
+
+  it("keeps a fragment and existing parameters even before any tags", () => {
+    expect(composeUtmUrl({ ...createUtmDraft(), url: "shop.com/p?ref=ig#reviews" })!.url).toBe(
+      "https://shop.com/p?ref=ig#reviews",
+    );
+  });
+
+  it("needs a real page address to start", () => {
+    expect(composeUtmUrl({ ...createUtmDraft(), source: "instagram" })).toBeNull();
+    expect(composeUtmUrl({ ...createUtmDraft(), url: "not a link" })).toBeNull();
+  });
+
+  it("is only finished, for copying and sharing, once every required tag is in", () => {
+    expect(buildUtmUrl({ ...createUtmDraft(), url: "shop.com", source: "instagram" })).toBeNull();
   });
 });
 

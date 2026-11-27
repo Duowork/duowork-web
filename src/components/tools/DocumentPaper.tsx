@@ -1,5 +1,5 @@
 import type { DocumentView } from "../../lib/tools/document";
-import DuoworkLockup from "./DuoworkLockup";
+import PrintoutMark from "./PrintoutMark";
 
 const LABEL = "text-[11px] font-medium tracking-[0.02em] text-ink-60";
 
@@ -8,7 +8,7 @@ const LABEL = "text-[11px] font-medium tracking-[0.02em] text-ink-60";
  * lib/tools/pdf/DocumentPdf.tsx. Below 480px of its own width the table reflows
  * so a phone stays readable; print and PDF always get the full layout.
  */
-export default function DocumentPaper({ view }: { view: DocumentView }) {
+export default function DocumentPaper({ view, brand = null }: { view: DocumentView; brand?: string | null }) {
   return (
     <div className="@container">
       <article
@@ -133,7 +133,7 @@ export default function DocumentPaper({ view }: { view: DocumentView }) {
         )}
 
         <div className="mt-8 flex justify-end">
-          <DuoworkLockup className="w-[84px]" />
+          <PrintoutMark brand={brand} />
         </div>
       </article>
     </div>

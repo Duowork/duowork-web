@@ -1,6 +1,6 @@
 import type { Row } from "../../lib/tools/document";
 import type { PayslipView } from "../../lib/tools/payslip";
-import DuoworkLockup from "./DuoworkLockup";
+import PrintoutMark from "./PrintoutMark";
 
 const LABEL = "text-[11px] font-medium tracking-[0.02em] text-ink-60";
 
@@ -24,7 +24,7 @@ function Column({ title, rows, totalLabel, total }: { title: string; rows: Row[]
 }
 
 /** The on-screen payslip. Keep in step with lib/tools/pdf/PayslipPdf.tsx. */
-export default function PayslipPaper({ view }: { view: PayslipView }) {
+export default function PayslipPaper({ view, brand = null }: { view: PayslipView; brand?: string | null }) {
   return (
     <div className="@container">
       <article
@@ -91,7 +91,7 @@ export default function PayslipPaper({ view }: { view: PayslipView }) {
         )}
 
         <div className="mt-8 flex justify-end">
-          <DuoworkLockup className="w-[84px]" />
+          <PrintoutMark brand={brand} />
         </div>
       </article>
     </div>

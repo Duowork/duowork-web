@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Copy, DownloadSimple, Hash, Printer } from "@phosphor-icons/react";
 import { DRAFT_NOTICE } from "../../data/tools";
 import { useDraft } from "../../hooks/useDraft";
+import { useBrandLogo } from "../../hooks/useBrandLogo";
 import { useFieldErrors } from "../../hooks/useFieldErrors";
 import {
   buildDocumentView,
@@ -17,6 +18,7 @@ import {
 } from "../../lib/tools/document";
 import { copyText } from "../../lib/tools/files";
 import { CURRENCIES, formatMoney, type CurrencyCode } from "../../lib/tools/money";
+import BrandField from "./BrandField";
 import DocumentPaper from "./DocumentPaper";
 import LineItems from "./LineItems";
 import LogoField from "./LogoField";
@@ -55,6 +57,7 @@ export default function DocumentEditor({ kind }: { kind: DocumentKind }) {
   const noun = isInvoice ? "invoice" : "quotation";
 
   const [draft, setDraft] = useDraft<DocumentDraft>(`duowork-tools:${kind}:v1`, () => createDraft(kind));
+  const [brand, setBrand] = useBrandLogo();
   const [mode, setMode] = useState<WorkbenchMode>("edit");
 
   const errors = validateDocument(draft);
@@ -341,6 +344,8 @@ export default function DocumentEditor({ kind }: { kind: DocumentKind }) {
         />
       </FieldGroup>
 
+      <BrandField value={brand} onChange={setBrand} suggestion={draft.logo} />
+
       <button
         type="button"
         onClick={() => {
@@ -359,7 +364,7 @@ export default function DocumentEditor({ kind }: { kind: DocumentKind }) {
       mode={mode}
       onModeChange={setMode}
       form={form}
-      preview={<DocumentPaper view={view} />}
+      preview={<DocumentPaper view={view} brand={brand} />}
       sampleNote={
         pristine
           ? `This is a sample. Your ${noun} will replace it as you type.`
@@ -374,7 +379,7 @@ export default function DocumentEditor({ kind }: { kind: DocumentKind }) {
             run: async () => {
                 requireValid();
                 const { saveDocumentPdf } = await import("../../lib/tools/pdf/render");
-                const notice = await saveDocumentPdf(realView);
+                const notice = await saveDocumentPdf(realView, brand);
                 return `Your ${noun} is downloading. Check it over before you send it.${notice}`;
             },
           }}

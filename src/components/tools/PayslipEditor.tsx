@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { DownloadSimple, Printer, UserPlus } from "@phosphor-icons/react";
 import { PAYSLIP_AMOUNTS_HINT, PAYSLIP_NOTICE } from "../../data/tool-notes";
+import { useBrandLogo } from "../../hooks/useBrandLogo";
 import { useFieldErrors } from "../../hooks/useFieldErrors";
 import { CURRENCIES, type CurrencyCode } from "../../lib/tools/money";
 import {
@@ -12,6 +13,7 @@ import {
   validatePayslip,
   type PayslipDraft,
 } from "../../lib/tools/payslip";
+import BrandField from "./BrandField";
 import LogoField from "./LogoField";
 import PayLines from "./PayLines";
 import PayslipPaper from "./PayslipPaper";
@@ -24,6 +26,7 @@ const CURRENCY_OPTIONS = CURRENCIES.map(({ code, label }) => ({ value: code, lab
 export default function PayslipEditor() {
   // Plain state, never session storage: salary details aren't kept anywhere.
   const [draft, setDraft] = useState<PayslipDraft>(createPayslipDraft);
+  const [brand, setBrand] = useBrandLogo();
   const [mode, setMode] = useState<WorkbenchMode>("edit");
 
   const errors = validatePayslip(draft);
@@ -192,6 +195,8 @@ export default function PayslipEditor() {
         />
       </FieldGroup>
 
+      <BrandField value={brand} onChange={setBrand} suggestion={draft.logo} />
+
       <button
         type="button"
         onClick={() => {
@@ -210,7 +215,7 @@ export default function PayslipEditor() {
       mode={mode}
       onModeChange={setMode}
       form={form}
-      preview={<PayslipPaper view={view} />}
+      preview={<PayslipPaper view={view} brand={brand} />}
       sampleNote={pristine ? "This is a sample. The payslip will replace it as you type." : undefined}
       actions={
         <ToolActions
@@ -221,7 +226,7 @@ export default function PayslipEditor() {
             run: async () => {
               requireValid();
               const { savePayslipPdf } = await import("../../lib/tools/pdf/render");
-              const notice = await savePayslipPdf(realView);
+              const notice = await savePayslipPdf(realView, brand);
               return `${realView.employee.name}'s payslip is downloading.${notice}`;
             },
           }}

@@ -101,6 +101,30 @@ describe("PDF rendering", () => {
     }
   });
 
+  it("puts the visitor's logo in place of Duowork's on every PDF", async () => {
+    const logo =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    // A transparent logo is stored as two images: the picture and its mask.
+    const images = (buffer: Buffer) => buffer.toString("latin1").match(/\/Subtype\s*\/Image/g)?.length ?? 0;
+
+    const plain = await renderToBuffer(<DocumentPdf view={buildDocumentView(sampleDraft("invoice"))} />);
+    const branded = await renderToBuffer(
+      <DocumentPdf view={buildDocumentView(sampleDraft("invoice"))} brand={logo} />,
+    );
+    expect(images(plain)).toBe(0);
+    expect(images(branded)).toBeGreaterThan(0);
+
+    for (const layout of ["standard", "compact"] as const) {
+      const receipt = await renderToBuffer(
+        <ReceiptPdf view={buildReceiptView(sampleReceiptDraft(layout))} brand={logo} />,
+      );
+      expect(images(receipt)).toBeGreaterThan(0);
+      expect(pageCount(receipt)).toBe(1);
+    }
+    const payslip = await renderToBuffer(<PayslipPdf view={buildPayslipView(samplePayslipDraft())} brand={logo} />);
+    expect(images(payslip)).toBeGreaterThan(0);
+  });
+
   it("renders both receipt layouts on a single page", async () => {
     for (const layout of ["standard", "compact"] as const) {
       const buffer = await renderToBuffer(

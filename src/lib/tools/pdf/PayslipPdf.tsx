@@ -3,7 +3,7 @@ import type { Row } from "../document";
 import type { PayslipView } from "../payslip";
 import { FONT_FAMILY } from "./fonts";
 import Line from "./Line";
-import PdfLockup from "./PdfLockup";
+import PdfMark from "./PdfMark";
 
 /** Keep in step with components/tools/PayslipPaper.tsx, its on-screen twin. */
 
@@ -86,7 +86,7 @@ function Column({ title, rows, totalLabel, total }: { title: string; rows: Row[]
   );
 }
 
-export default function PayslipPdf({ view }: { view: PayslipView }) {
+export default function PayslipPdf({ view, brand = null }: { view: PayslipView; brand?: string | null }) {
   return (
     <Document title={`Payslip ${view.employee.name} ${view.period}`} author={view.employer.name}>
       <Page size="A4" style={styles.page}>
@@ -147,7 +147,7 @@ export default function PayslipPdf({ view }: { view: PayslipView }) {
         )}
 
         <View style={styles.signature} fixed>
-          <PdfLockup width={66} />
+          <PdfMark brand={brand} width={66} />
         </View>
       </Page>
     </Document>

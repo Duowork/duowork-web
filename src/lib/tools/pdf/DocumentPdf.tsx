@@ -2,7 +2,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import type { DocumentView, Row } from "../document";
 import { FONT_FAMILY } from "./fonts";
 import Line from "./Line";
-import PdfLockup from "./PdfLockup";
+import PdfMark from "./PdfMark";
 
 /** Keep in step with components/tools/DocumentPaper.tsx, its on-screen twin. */
 
@@ -111,7 +111,7 @@ function moneyColumnWidth(view: DocumentView) {
   return Math.max(92, Math.ceil(longest * 5.8) + 10);
 }
 
-export default function DocumentPdf({ view }: { view: DocumentView }) {
+export default function DocumentPdf({ view, brand = null }: { view: DocumentView; brand?: string | null }) {
   const heading = `${view.title} ${view.number}`;
   const moneyWidth = { width: moneyColumnWidth(view) };
 
@@ -124,7 +124,7 @@ export default function DocumentPdf({ view }: { view: DocumentView }) {
               `${heading}  ·  Page ${pageNumber} of ${totalPages}`
             }
           />
-          <PdfLockup width={66} />
+          <PdfMark brand={brand} width={66} />
         </View>
 
         <View style={styles.header}>

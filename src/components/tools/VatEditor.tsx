@@ -2,6 +2,7 @@ import { ArrowCounterClockwise, Copy, Printer } from "@phosphor-icons/react";
 import { NIGERIA_VAT, VAT_DISCLAIMER, VAT_MODES } from "../../data/tool-notes";
 import { DRAFT_NOTICE } from "../../data/tools";
 import { useDraft } from "../../hooks/useDraft";
+import { useBrandLogo } from "../../hooks/useBrandLogo";
 import { useFieldErrors } from "../../hooks/useFieldErrors";
 import { copyText } from "../../lib/tools/files";
 import { CURRENCIES, formatMoney, formatScaled, type CurrencyCode } from "../../lib/tools/money";
@@ -16,7 +17,8 @@ import {
   type VatMode,
   type VatResult,
 } from "../../lib/tools/vat";
-import DuoworkLockup from "./DuoworkLockup";
+import BrandField from "./BrandField";
+import PrintoutMark from "./PrintoutMark";
 import ToolActions from "./ToolActions";
 import Workbench from "./Workbench";
 import { FieldGroup, FieldRow, Segmented, SelectField, TextField } from "./fields";
@@ -30,7 +32,7 @@ const MODE_OPTIONS: readonly { value: VatMode; label: string }[] = [
 
 const LABEL = "text-[11px] font-medium tracking-[0.02em] text-ink-60";
 
-function VatPanel({ result, draft }: { result: VatResult; draft: VatDraft }) {
+function VatPanel({ result, draft, brand }: { result: VatResult; draft: VatDraft; brand: string | null }) {
   const money = (minor: number) => formatMoney(minor, draft.currency);
   const rate = `${formatScaled(result.rate)}%`;
   const headline = draft.mode === "exclusive" ? result.gross : result.net;
@@ -78,7 +80,7 @@ function VatPanel({ result, draft }: { result: VatResult; draft: VatDraft }) {
       <p className="mt-3 mb-0 text-[13px] text-ink-60">{VAT_DISCLAIMER}</p>
 
       <div className="mt-8 flex justify-end">
-        <DuoworkLockup className="w-[84px]" />
+        <PrintoutMark brand={brand} />
       </div>
     </article>
   );
@@ -86,6 +88,7 @@ function VatPanel({ result, draft }: { result: VatResult; draft: VatDraft }) {
 
 export default function VatEditor() {
   const [draft, setDraft] = useDraft<VatDraft>("duowork-tools:vat:v1", createVatDraft);
+  const [brand, setBrand] = useBrandLogo();
 
   const errors = validateVat(draft);
   const { errorFor, touch, attempt, reset } = useFieldErrors(errors);
@@ -165,6 +168,8 @@ export default function VatEditor() {
           </button>
         )}
       </FieldGroup>
+
+      <BrandField value={brand} onChange={setBrand} />
     </form>
   );
 
@@ -178,7 +183,7 @@ export default function VatEditor() {
       }
       preview={
         result ? (
-          <VatPanel result={result} draft={shown} />
+          <VatPanel result={result} draft={shown} brand={brand} />
         ) : (
           <p className="dw-no-print m-0 rounded-sm border border-dashed border-paper-40 p-6 text-[15px] text-paper-70">
             Enter an amount and a rate, and the breakdown appears here.

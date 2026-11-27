@@ -182,11 +182,21 @@ directory only once its `live` flag is true and its route exists in `App.tsx`.
   so `NotoSansNigerian-*.ttf` (a subset of Noto Sans) supplies them per letter.
   `pdf/safe-text.ts` removes anything the fonts can't draw and the page tells the
   visitor; a test checks that list against the font files.
-- **Every output is signed** with the Duowork lockup, bottom right: the white
-  panels on screen and in print (`DuoworkLockup`) and the PDFs (`PdfLockup`,
-  in the footer of every page). Both draw from `lib/tools/lockup.ts`, where the
-  wordmark is already converted to outlines, so no font is needed. The same logo
-  is `public/duowork-lockup-horizontal-on-light.svg`. QR image downloads aren't signed.
+- **Every output is signed, bottom right**, with the Duowork lockup by default or
+  the visitor's own logo if they add one under "Brand the printout (optional)".
+  Use `PrintoutMark` on screen and in print, and `PdfMark` in PDFs (the footer of
+  every page); never `DuoworkLockup` or `PdfLockup` directly. The logo comes from
+  `useBrandLogo()`, one session key shared by every tool in the tab, so read it
+  once per page and pass it down. The lockup draws from `lib/tools/lockup.ts`,
+  outlined so no font is needed; the file is
+  `public/duowork-lockup-horizontal-on-light.svg`. The reminder tool has no
+  printout, so it keeps Duowork's mark and no field. QR image downloads aren't signed.
+- **Number fields group thousands as you type.** Any `TextField` with
+  `inputMode="decimal"` does it (2000 becomes 2,000), keeping the cursor in place
+  and treating a deleted comma as a deleted digit. Use that for every amount,
+  quantity, rate or count; phone numbers stay `type="tel"` and unformatted. The
+  logic is `lib/tools/number-input.ts`; don't restore the cursor asynchronously,
+  as that races the next keystroke and misplaces digits.
 - **react-pdf line height is fragile.** Never set `lineHeight` on a `Page` or a
   `View`. On a page it silently stops `render`-prop text (the page numbers) from
   drawing, and when a Text inherits it without its own `fontSize` it comes out

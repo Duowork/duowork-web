@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Copy, DownloadSimple, Printer, WhatsappLogo } from "@phosphor-icons/react";
 import { DRAFT_NOTICE } from "../../data/tools";
 import { useDraft } from "../../hooks/useDraft";
+import { useBrandLogo } from "../../hooks/useBrandLogo";
 import { useFieldErrors } from "../../hooks/useFieldErrors";
 import { copyText } from "../../lib/tools/files";
 import { CURRENCIES, type CurrencyCode } from "../../lib/tools/money";
@@ -16,6 +17,7 @@ import {
   type ReceiptDraft,
   type ReceiptLayout,
 } from "../../lib/tools/receipt";
+import BrandField from "./BrandField";
 import LogoField from "./LogoField";
 import ReceiptPaper from "./ReceiptPaper";
 import ToolActions from "./ToolActions";
@@ -39,6 +41,7 @@ const LAYOUTS: readonly { value: ReceiptLayout; label: string }[] = [
 
 export default function ReceiptEditor() {
   const [draft, setDraft] = useDraft<ReceiptDraft>("duowork-tools:receipt:v1", createReceiptDraft);
+  const [brand, setBrand] = useBrandLogo();
   const [mode, setMode] = useState<WorkbenchMode>("edit");
 
   const errors = validateReceipt(draft);
@@ -188,6 +191,8 @@ export default function ReceiptEditor() {
         />
       </FieldGroup>
 
+      <BrandField value={brand} onChange={setBrand} suggestion={draft.logo} />
+
       <button
         type="button"
         onClick={() => {
@@ -209,7 +214,7 @@ export default function ReceiptEditor() {
       sampleNote={
         pristine ? "This is a sample. Your receipt will replace it as you type." : undefined
       }
-      preview={<ReceiptPaper view={view} />}
+      preview={<ReceiptPaper view={view} brand={brand} />}
       actions={
         <div className="grid gap-4">
           <Segmented
@@ -227,7 +232,7 @@ export default function ReceiptEditor() {
               run: async () => {
                 requireValid();
                 const { saveReceiptPdf } = await import("../../lib/tools/pdf/render");
-                const notice = await saveReceiptPdf(realView);
+                const notice = await saveReceiptPdf(realView, brand);
                 return `Your receipt is downloading.${notice}`;
               },
             }}

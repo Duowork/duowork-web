@@ -15,6 +15,7 @@ import {
 import { QR_COLOUR_NOTE } from "../../data/tool-notes";
 import { DRAFT_NOTICE } from "../../data/tools";
 import { useDraft } from "../../hooks/useDraft";
+import { useBrandLogo } from "../../hooks/useBrandLogo";
 import { useFieldErrors } from "../../hooks/useFieldErrors";
 import { downloadBlob, qrPngBlob } from "../../lib/tools/files";
 import {
@@ -34,7 +35,8 @@ import {
   type QrKind,
   type WifiSecurity,
 } from "../../lib/tools/qr";
-import DuoworkLockup from "./DuoworkLockup";
+import BrandField from "./BrandField";
+import PrintoutMark from "./PrintoutMark";
 import QrImage from "./QrImage";
 import ToolActions from "./ToolActions";
 import Workbench from "./Workbench";
@@ -83,6 +85,7 @@ function generate(draft: QrDraft) {
 
 export default function QrEditor() {
   const [draft, setDraft] = useDraft<QrDraft>("duowork-tools:qr:v1", createQrDraft, forgetWifiPassword);
+  const [brand, setBrand] = useBrandLogo();
   const hiddenId = useId();
 
   const errors = validateQr(draft);
@@ -354,6 +357,8 @@ export default function QrEditor() {
           onChange={(errorLevel) => patch({ errorLevel: errorLevel as QrErrorLevel })}
         />
       </FieldGroup>
+
+      <BrandField value={brand} onChange={setBrand} />
     </form>
   );
 
@@ -378,7 +383,7 @@ export default function QrEditor() {
           {content.payload}
         </pre>
       </details>
-      <DuoworkLockup className="w-[84px] justify-self-end" />
+      <PrintoutMark brand={brand} className="justify-self-end" />
     </article>
   ) : (
     <p
