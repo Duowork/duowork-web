@@ -54,3 +54,63 @@ export function marginExplainer(figures: {
 
 export const QR_COLOUR_NOTE =
   "Every option keeps dark squares on a light background with strong contrast, which is what phone cameras need to scan reliably.";
+
+/** Shown in place of DRAFT_NOTICE: salary details are never stored. */
+export const PAYSLIP_NOTICE =
+  "Salary details aren't saved anywhere, not even in this tab, and aren't sent to us. Leaving or reloading the page clears them, so download each payslip before you move on.";
+
+export const PAYSLIP_AMOUNTS_HINT =
+  "Enter the amounts you've worked out. This tool adds them up but doesn't calculate tax or pension, because those depend on each person's circumstances.";
+
+export const UTM_FIELD_NOTES: Record<
+  "source" | "medium" | "campaign" | "term" | "content",
+  { label: string; hint: string; examples: string[] }
+> = {
+  source: {
+    label: "Source",
+    hint: "Where the visit comes from: the site, app or publication.",
+    examples: ["instagram", "facebook", "whatsapp", "linkedin", "x", "google", "newsletter"],
+  },
+  medium: {
+    label: "Medium",
+    hint: "The kind of channel it came through.",
+    examples: ["social", "paid_social", "email", "cpc", "referral", "display", "print"],
+  },
+  campaign: {
+    label: "Campaign name",
+    hint: "The promotion or reason for the link, so you can compare campaigns.",
+    examples: ["december_sale", "product_launch", "back_to_school"],
+  },
+  term: {
+    label: "Term",
+    hint: "For paid search: the keyword you bid on.",
+    examples: [],
+  },
+  content: {
+    label: "Content",
+    hint: "Tells apart links in the same campaign, like two buttons in one email.",
+    examples: ["header_button", "footer_link", "bio_link"],
+  },
+};
+
+export const UTM_CASE_NOTE =
+  "Analytics treat capitals and spaces as different values, so Instagram and instagram show up as two sources. Lowercase with underscores keeps reports tidy.";
+
+export const FREELANCE_NOTES = {
+  utilisationHint:
+    "The share of working hours a client actually pays for. Admin, sales, invoicing and learning take the rest; many freelancers find half to two-thirds of their time is billable.",
+  taxHint:
+    "The share of what you earn that you set aside for tax. Check what applies to you; this tool doesn't work out tax.",
+  savingsHint:
+    "A buffer on top of income and costs, for savings, quiet months and new equipment.",
+  disclaimer:
+    "This is what your own figures say you need to charge, not a market rate. Check it against what clients in your field pay, and adjust your targets or your hours if the two are far apart.",
+};
+
+export const REMINDER_NOTES = {
+  finalLabel: "This is my last reminder",
+  payByHint:
+    "Optional. Only add a date if you mean to hold to it; without one, the message asks for payment as soon as possible.",
+  sendHint:
+    "Nothing is sent from here. The buttons open WhatsApp or your email app with the message ready, and you press send.",
+};

@@ -9,7 +9,9 @@ import { buildDocumentView, createDraft, sampleDraft, type DocumentDraft } from 
 import { buildReceiptView, sampleReceiptDraft } from "../receipt";
 import DocumentPdf from "./DocumentPdf";
 import { registerPdfFonts } from "./fonts";
+import PayslipPdf from "./PayslipPdf";
 import ReceiptPdf from "./ReceiptPdf";
+import { buildPayslipView, samplePayslipDraft } from "../payslip";
 import { droppedNotice, pdfSafeText, pdfSafeView } from "./safe-text";
 
 const font = (name: string) => resolve("src/assets/pdf-fonts", name);
@@ -84,6 +86,19 @@ describe("PDF rendering", () => {
     ];
     const buffer = await renderToBuffer(<DocumentPdf view={buildDocumentView(draft)} />);
     expect(pageCount(buffer)).toBeGreaterThan(1);
+  });
+
+  it("renders a payslip on one page with its figures", async () => {
+    const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const buffer = await renderToBuffer(<PayslipPdf view={buildPayslipView(samplePayslipDraft())} />);
+    const pdf = await getDocument({ data: new Uint8Array(buffer), verbosity: 0 }).promise;
+    expect(pdf.numPages).toBe(1);
+
+    const content = await (await pdf.getPage(1)).getTextContent();
+    const text = content.items.map((item) => ("str" in item ? item.str : "")).join(" ");
+    for (const expected of ["Payslip", "Adaeze Okafor", "Total earnings", "Net pay", "₦305,000.00"]) {
+      expect(text).toContain(expected);
+    }
   });
 
   it("renders both receipt layouts on a single page", async () => {

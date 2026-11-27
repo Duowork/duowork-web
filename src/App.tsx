@@ -20,6 +20,10 @@ const ReceiptGenerator = lazy(() => import("./pages/tools/ReceiptGenerator"));
 const ProfitMarginCalculator = lazy(() => import("./pages/tools/ProfitMarginCalculator"));
 const VatCalculator = lazy(() => import("./pages/tools/VatCalculator"));
 const QrCodeGenerator = lazy(() => import("./pages/tools/QrCodeGenerator"));
+const PayslipGenerator = lazy(() => import("./pages/tools/PayslipGenerator"));
+const PaymentReminderGenerator = lazy(() => import("./pages/tools/PaymentReminderGenerator"));
+const UtmBuilder = lazy(() => import("./pages/tools/UtmBuilder"));
+const FreelanceRateCalculator = lazy(() => import("./pages/tools/FreelanceRateCalculator"));
 
 function RouteFallback() {
   return (
@@ -52,6 +56,10 @@ function App() {
             <Route path="/tools/profit-margin-calculator" element={<ProfitMarginCalculator />} />
             <Route path="/tools/vat-calculator" element={<VatCalculator />} />
             <Route path="/tools/qr-code-generator" element={<QrCodeGenerator />} />
+            <Route path="/tools/payslip-generator" element={<PayslipGenerator />} />
+            <Route path="/tools/payment-reminder-generator" element={<PaymentReminderGenerator />} />
+            <Route path="/tools/utm-builder" element={<UtmBuilder />} />
+            <Route path="/tools/freelance-rate-calculator" element={<FreelanceRateCalculator />} />
 
             {/* 1.0 paths. Kept so existing links and indexed URLs still land. */}
             <Route

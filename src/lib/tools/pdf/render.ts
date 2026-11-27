@@ -7,10 +7,12 @@ import fallbackRegular from "../../../assets/pdf-fonts/NotoSansNigerian-Regular.
 import fallbackSemiBold from "../../../assets/pdf-fonts/NotoSansNigerian-SemiBold.ttf?url";
 import { pdfFileName, type DocumentView } from "../document";
 import { downloadBlob } from "../files";
+import { payslipFileName, type PayslipView } from "../payslip";
 import type { ReceiptView } from "../receipt";
 import { registerPdfFonts } from "./fonts";
 import { droppedNotice, pdfSafeView } from "./safe-text";
 import DocumentPdf from "./DocumentPdf";
+import PayslipPdf from "./PayslipPdf";
 import ReceiptPdf from "./ReceiptPdf";
 
 /**
@@ -37,6 +39,15 @@ export async function saveReceiptPdf(source: ReceiptView) {
   await save(
     createElement(ReceiptPdf, { view }) as ReactElement<DocumentProps>,
     pdfFileName("Receipt", view.number),
+  );
+  return droppedNotice(dropped);
+}
+
+export async function savePayslipPdf(source: PayslipView) {
+  const { view, dropped } = pdfSafeView(source);
+  await save(
+    createElement(PayslipPdf, { view }) as ReactElement<DocumentProps>,
+    payslipFileName(view),
   );
   return droppedNotice(dropped);
 }

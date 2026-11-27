@@ -190,8 +190,8 @@ directory only once its `live` flag is true and its route exists in `App.tsx`.
 - **react-pdf line height is fragile.** Never set `lineHeight` on a `Page` or a
   `View`. On a page it silently stops `render`-prop text (the page numbers) from
   drawing, and when a Text inherits it without its own `fontSize` it comes out
-  several times too tall. Set both on the Text itself, as `<Line>` does in
-  `DocumentPdf`. A test reads each page of a long invoice for its footer.
+  several times too tall. Set both on the Text itself: use `pdf/Line.tsx` for
+  body text in any PDF. A test reads each page of a long invoice for its footer.
 - **Static pages.** `scripts/static-tool-routes.ts` writes a real HTML file for
   each live tool at build time, so direct visits return 200 with the tool's own
   metadata rather than going through `404.html`.
@@ -202,6 +202,11 @@ directory only once its `live` flag is true and its route exists in `App.tsx`.
 - **Two kinds of work area.** Generators pass `mode` to `Workbench` and get an
   Edit/Preview switch on phones; calculators leave it out and stack instead.
   `ToolActions` takes one `primary` action plus `secondary` ones.
+- **Payslip details are never stored**, not even in session storage: its editor
+  uses plain `useState`, unlike the other tools' `useDraft`. Keep it that way.
+  Wi-Fi passwords in the QR tool are stripped before saving for the same reason.
+- **Shared link helpers** (`normaliseUrl`, `whatsappDigits`, `dialNumber`) live
+  in `lib/tools/links.ts`, so tools that build links don't load the QR library.
 - **QR codes** must stay UTF-8: `lib/tools/qr.ts` overrides the library's
   byte encoding, which would otherwise corrupt ₦. Tests decode every code type
   with `jsqr`. Colour options stay dark on light with a contrast of at least 7:1.

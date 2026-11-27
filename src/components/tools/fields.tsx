@@ -62,8 +62,10 @@ type CommonProps = {
 
 type TextFieldProps = CommonProps & {
   type?: "text" | "email" | "tel" | "date";
-  inputMode?: "text" | "decimal" | "email" | "tel";
+  inputMode?: "text" | "decimal" | "email" | "tel" | "url";
   autoComplete?: string;
+  /** The id of a <datalist> of suggestions; typing anything else is fine. */
+  list?: string;
 };
 
 export function TextField({
@@ -79,6 +81,7 @@ export function TextField({
   type = "text",
   inputMode,
   autoComplete = "off",
+  list,
 }: TextFieldProps) {
   return (
     <FieldShell label={label} optional={optional} hint={hint} error={error} className={className}>
@@ -88,6 +91,7 @@ export function TextField({
           type={type}
           inputMode={inputMode}
           autoComplete={autoComplete}
+          list={list}
           value={value}
           placeholder={placeholder}
           onChange={(event) => onChange(event.target.value)}
@@ -218,7 +222,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className={`min-h-11 flex-1 cursor-pointer rounded-full px-5 text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
+          className={`min-h-11 flex-1 cursor-pointer rounded-full px-3 text-sm sm:px-5 font-medium whitespace-nowrap transition-colors duration-200 ${
             option.value === value
               ? "bg-volt text-carbon"
               : "text-paper-70 hover:bg-surface-dark hover:text-white"

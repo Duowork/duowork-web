@@ -5,9 +5,14 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { SITE_META, TOOLS, relatedTools, searchTools } from "../../data/tools";
 import InvoiceGenerator from "./InvoiceGenerator";
 import QuotationGenerator from "./QuotationGenerator";
+import { addDaysISO, todayISO } from "../../lib/tools/dates";
+import FreelanceRateCalculator from "./FreelanceRateCalculator";
+import PaymentReminderGenerator from "./PaymentReminderGenerator";
+import PayslipGenerator from "./PayslipGenerator";
 import ProfitMarginCalculator from "./ProfitMarginCalculator";
 import QrCodeGenerator from "./QrCodeGenerator";
 import ReceiptGenerator from "./ReceiptGenerator";
+import UtmBuilder from "./UtmBuilder";
 import VatCalculator from "./VatCalculator";
 import ToolsHome from "./ToolsHome";
 
@@ -210,6 +215,115 @@ describe("QR code generator", () => {
     await user.click(screen.getByRole("button", { name: /Download PNG/ }));
     expect(await screen.findByText(/fixing before your code is ready/)).toBeInTheDocument();
     expect(screen.getByLabelText("Web address")).toHaveAttribute("aria-invalid", "true");
+  });
+});
+
+describe("payslip generator", () => {
+  it("totals a payslip and never stores salary details", async () => {
+    const user = userEvent.setup();
+    renderPage(<PayslipGenerator />);
+
+    expect(screen.getByText(/This is a sample/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Business name"), "Acme");
+    await user.type(screen.getByLabelText("Full name"), "Ada Obi");
+
+    const earning = within(screen.getByRole("group", { name: "Earning 1" }));
+    await user.type(earning.getByLabelText("Amount"), "300,000");
+    const deduction = within(screen.getByRole("group", { name: "Deduction 1" }));
+    await user.type(deduction.getByLabelText("Amount"), "12,345.67");
+
+    const paper = within(screen.getByRole("article", { name: "Payslip preview" }));
+    expect(paper.getByText("₦287,654.33")).toBeInTheDocument();
+    expect(paper.getByText("Ada Obi")).toBeInTheDocument();
+
+    const stored = Object.keys(window.sessionStorage).map((key) => window.sessionStorage.getItem(key)).join("");
+    expect(stored).not.toContain("300,000");
+    expect(stored).not.toContain("Ada Obi");
+  });
+
+  it("refuses deductions larger than earnings, then moves to the next employee", async () => {
+    const user = userEvent.setup();
+    renderPage(<PayslipGenerator />);
+
+    await user.type(screen.getByLabelText("Business name"), "Acme");
+    await user.type(screen.getByLabelText("Full name"), "Ada Obi");
+    await user.type(within(screen.getByRole("group", { name: "Earning 1" })).getByLabelText("Amount"), "100");
+    await user.type(within(screen.getByRole("group", { name: "Deduction 1" })).getByLabelText("Amount"), "500");
+    await user.click(screen.getByRole("button", { name: /Download PDF/ }));
+    expect(await screen.findByText(/more than earnings/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Next employee" }));
+    expect(screen.getByLabelText("Business name")).toHaveValue("Acme");
+    expect(screen.getByLabelText("Full name")).toHaveValue("");
+    expect(within(screen.getByRole("group", { name: "Earning 1" })).getByLabelText("What it's for")).toHaveValue(
+      "Basic salary",
+    );
+  });
+});
+
+describe("payment reminder generator", () => {
+  it("writes a reminder that follows the due date, tone and channel", async () => {
+    const user = userEvent.setup();
+    renderPage(<PaymentReminderGenerator />);
+
+    expect(screen.getByText(/An example reminder/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Customer's name"), "Ada");
+    await user.type(screen.getByLabelText("Amount owed"), "50,000");
+    await user.type(screen.getByLabelText("Due date"), addDaysISO(todayISO(), -3));
+
+    const message = () => within(screen.getByRole("article", { name: "Your message" }));
+    expect(message().getByText("Overdue by 3 days")).toBeInTheDocument();
+    expect(message().getByText(/^Hi Ada,/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Firm" }));
+    expect(message().getByText(/^Hello Ada,/)).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText("This is my last reminder"));
+    expect(message().getByText(/Final reminder, 3 days overdue/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Email" }));
+    expect(message().getByText("Final reminder: invoice for ₦50,000.00, 3 days overdue")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Open in email app/ })).toBeInTheDocument();
+  });
+});
+
+describe("UTM link builder", () => {
+  it("keeps the page's own parameters and copies the tracking link", async () => {
+    const user = userEvent.setup();
+    renderPage(<UtmBuilder />);
+
+    await user.type(screen.getByLabelText("Page address"), "shop.com/menu?ref=ig");
+    await user.type(screen.getByLabelText("Source"), "whatsapp");
+    await user.type(screen.getByLabelText("Medium"), "social");
+    await user.type(screen.getByLabelText("Campaign name"), "Black Friday");
+
+    const link = "https://shop.com/menu?ref=ig&utm_source=whatsapp&utm_medium=social&utm_campaign=Black%20Friday";
+    const panel = within(screen.getByRole("article", { name: "Your tracking link" }));
+    expect(panel.getByText(link)).toBeInTheDocument();
+    expect(panel.getByText(/capitals and spaces/)).toBeInTheDocument();
+    expect(panel.getByRole("img", { name: "QR code of your tracking link" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Copy link/ }));
+    expect(await screen.findByText("Link copied.")).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(link);
+  });
+});
+
+describe("freelance rate calculator", () => {
+  it("shows the rates and how they were worked out", async () => {
+    const user = userEvent.setup();
+    renderPage(<FreelanceRateCalculator />);
+
+    await user.type(screen.getByLabelText("Income to take home"), "600,000");
+    await user.type(screen.getByLabelText(/Business costs/), "100,000");
+    await user.type(screen.getByLabelText(/Buffer/), "10");
+
+    const panel = within(screen.getByRole("article", { name: "Your results" }));
+    // 770,000 ÷ 96 billable hours, rounded up.
+    expect(panel.getAllByText(/₦8,020\.84/).length).toBeGreaterThan(0);
+    expect(panel.getByText("Plus a 10% buffer")).toBeInTheDocument();
+    expect(panel.queryByText("Project rate")).not.toBeInTheDocument();
+    expect(panel.getByText(/Why not divide by every working hour/)).toBeInTheDocument();
   });
 });
 

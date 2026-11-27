@@ -1,7 +1,7 @@
-import type { ComponentProps } from "react";
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { DocumentView, Row } from "../document";
 import { FONT_FAMILY } from "./fonts";
+import Line from "./Line";
 import PdfLockup from "./PdfLockup";
 
 /** Keep in step with components/tools/DocumentPaper.tsx, its on-screen twin. */
@@ -14,9 +14,7 @@ const HAIRLINE = "#e4e4e4";
 const UNBREAKABLE_ROW_LIMIT = 600;
 
 const styles = StyleSheet.create({
-  // No lineHeight here, or on any View: on the page it stops react-pdf drawing
-  // the footer's page numbers at all, and inherited by a Text that doesn't set
-  // its own fontSize it comes out several times too tall. <Line> sets both.
+  // No lineHeight here or on any View; see Line.tsx.
   page: {
     paddingTop: 48,
     paddingHorizontal: 48,
@@ -25,7 +23,6 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     color: CARBON,
   },
-  line: { fontSize: 9.5, lineHeight: 1.5 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -95,19 +92,6 @@ const styles = StyleSheet.create({
     color: MUTED,
   },
 });
-
-/** Text with the body size and line height; see styles.page for why. */
-function Line({
-  style,
-  ...props
-}: {
-  style?: ComponentProps<typeof View>["style"];
-  children?: React.ReactNode;
-  minPresenceAhead?: number;
-}) {
-  const extra = Array.isArray(style) ? style : style ? [style] : [];
-  return <Text {...props} style={[styles.line, ...extra]} />;
-}
 
 function MoneyRow({ row }: { row: Row }) {
   return (

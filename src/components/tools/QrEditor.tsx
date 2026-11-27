@@ -25,7 +25,6 @@ import {
   QR_COLOURS,
   qrColours,
   qrMatrix,
-  qrPath,
   qrSvg,
   QUIET_ZONE,
   SAMPLE_QR_URL,
@@ -36,6 +35,7 @@ import {
   type WifiSecurity,
 } from "../../lib/tools/qr";
 import DuoworkLockup from "./DuoworkLockup";
+import QrImage from "./QrImage";
 import ToolActions from "./ToolActions";
 import Workbench from "./Workbench";
 import { FieldGroup, FieldRow, SelectField, TextAreaField, TextField } from "./fields";
@@ -357,23 +357,17 @@ export default function QrEditor() {
     </form>
   );
 
-  const size = matrix ? matrix.length + QUIET_ZONE * 2 : 0;
-
   const preview = matrix && content ? (
     <article
       aria-label="Your QR code"
       className="dw-paper mx-auto grid w-full max-w-[420px] justify-items-center gap-4 rounded-sm bg-white p-[clamp(20px,4vw,32px)] text-carbon shadow-mock"
     >
-      <svg
-        viewBox={`0 0 ${size} ${size}`}
-        role="img"
-        aria-label={`QR code. ${content.summary}`}
-        shapeRendering="crispEdges"
-        className="block aspect-square w-full max-w-[300px]"
-      >
-        <rect width={size} height={size} fill={colours.light} />
-        <path d={qrPath(matrix)} fill={colours.dark} />
-      </svg>
+      <QrImage
+        matrix={matrix}
+        colourId={draft.colours}
+        label={`QR code. ${content.summary}`}
+        className="w-full max-w-[300px]"
+      />
       <p className="m-0 text-center text-[15px] text-ink-80">
         <span className="font-title font-semibold text-carbon">Scanning it: </span>
         {content.summary}
