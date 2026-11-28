@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-DWSWI4JT.js";var t=e();function n({children:e,className:n=``}){return(0,t.jsx)(`div`,{className:`mx-auto w-full max-w-[1280px] px-6 ${n}`,children:e})}function r(e=0){return{animation:`dwRise 350ms cubic-bezier(0,0,0.2,1) both`,animationDelay:`${e}ms`}}export{n,r as t};

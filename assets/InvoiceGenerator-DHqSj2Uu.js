@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-DWSWI4JT.js";import{t}from"./ToolPage-BE3-Bm94.js";import{t as n}from"./DocumentEditor-DdKWX9cL.js";var r=e();function i(){return(0,r.jsx)(t,{slug:`invoice-generator`,children:(0,r.jsx)(n,{kind:`invoice`})})}export{i as default};
