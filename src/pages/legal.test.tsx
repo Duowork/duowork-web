@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { LEGAL_PAGES, PRIVACY, TERMS } from "../data/legal";
+import Footer from "../components/Footer";
+import { CAPANN_PRIVACY } from "../data/capann-privacy";
+import CapannPrivacy from "./CapannPrivacy";
 import Privacy from "./Privacy";
 import Terms from "./Terms";
 
@@ -66,5 +69,70 @@ describe("legal pages", () => {
     );
     expect(screen.getByRole("heading", { level: 1, name: "Terms" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Ending a project/ })).toHaveAttribute("href", "#ending");
+  });
+
+  it("keep numbering Duowork's own sections, which the Terms rely on", () => {
+    render(
+      <MemoryRouter>
+        <Privacy />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("heading", { level: 2, name: "1. Who we are" })).toBeInTheDocument();
+  });
+});
+
+describe("Capann privacy policy", () => {
+  const renderPage = () =>
+    render(
+      <MemoryRouter>
+        <CapannPrivacy />
+      </MemoryRouter>,
+    );
+
+  it("carries the whole policy from capann.duowork.tech", () => {
+    expect(CAPANN_PRIVACY.path).toBe("/capann-privacy-policy");
+    expect(CAPANN_PRIVACY.sections.map((section) => section.heading)).toEqual([
+      "Information we handle",
+      "How we use information",
+      "Data processing, storage, and transmission",
+      "Third-party service providers and analytics",
+      "Browser permissions",
+      "Data retention and deletion",
+      "Security",
+      "Children’s privacy",
+      "Changes to this policy",
+      "Contact us",
+    ]);
+    const ids = CAPANN_PRIVACY.sections.map((section) => section.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("renders as Capann's policy, unnumbered, with its sub-headings and links", () => {
+    renderPage();
+    expect(screen.getByRole("heading", { level: 1, name: "Capann Privacy Policy" })).toBeInTheDocument();
+    expect(document.title).toBe("Capann Privacy Policy | Duowork");
+    expect(screen.getByText("Effective October 28, 2026 · Updated October 28, 2026")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Information we handle" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Screenshots and recordings" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Data retention and deletion/ })).toHaveAttribute(
+      "href",
+      "#retention-and-deletion",
+    );
+    for (const link of screen.getAllByRole("link", { name: "reach@duowork.tech" })) {
+      expect(link).toHaveAttribute("href", "mailto:reach@duowork.tech");
+    }
+    expect(screen.getByRole("link", { name: "duowork.tech" })).toHaveAttribute("href", "https://duowork.tech");
+  });
+
+  it("is linked from the footer", () => {
+    render(
+      <MemoryRouter>
+        <Footer />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: "Capann's Privacy Policy" })).toHaveAttribute(
+      "href",
+      "/capann-privacy-policy",
+    );
   });
 });

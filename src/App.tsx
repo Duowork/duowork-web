@@ -13,6 +13,7 @@ import Spinner from "./components/Spinner";
 // Loaded on demand, so visitors to the rest of the site don't carry their weight.
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
+const CapannPrivacy = lazy(() => import("./pages/CapannPrivacy"));
 const ToolsHome = lazy(() => import("./pages/tools/ToolsHome"));
 const InvoiceGenerator = lazy(() => import("./pages/tools/InvoiceGenerator"));
 const QuotationGenerator = lazy(() => import("./pages/tools/QuotationGenerator"));
@@ -48,6 +49,7 @@ function App() {
             <Route path="/blog" element={<Blog />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
+            <Route path="/capann-privacy-policy" element={<CapannPrivacy />} />
 
             <Route path="/tools" element={<ToolsHome />} />
             <Route path="/tools/invoice-generator" element={<InvoiceGenerator />} />

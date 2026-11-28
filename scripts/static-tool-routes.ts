@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
+import { CAPANN_PRIVACY } from "../src/data/capann-privacy.ts";
 import { LEGAL_PAGES } from "../src/data/legal.ts";
 import { SITE_ORIGIN, TOOLS, TOOLS_HOME, toolPath } from "../src/data/tools.ts";
 
@@ -78,7 +79,7 @@ export function staticToolRoutes(): Plugin {
         pageHtml(html, TOOLS_HOME.metaTitle, TOOLS_HOME.metaDescription, "/tools"),
       );
 
-      for (const page of LEGAL_PAGES) {
+      for (const page of [...LEGAL_PAGES, CAPANN_PRIVACY]) {
         write(
           `${page.path.slice(1)}.html`,
           pageHtml(html, page.metaTitle, page.metaDescription, page.path),

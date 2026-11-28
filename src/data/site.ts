@@ -40,9 +40,17 @@ export type SocialLink = {
 
 // TODO: replace the "#" placeholders with real profile URLs.
 export const SOCIALS: SocialLink[] = [
-  { label: "LinkedIn", href: "https://linkedin.com/company/duowork", icon: "linkedin" },
+  {
+    label: "LinkedIn",
+    href: "https://linkedin.com/company/duowork",
+    icon: "linkedin",
+  },
   { label: "X / Twitter", href: "https://x.com/@duoworkhq", icon: "x" },
-  { label: "Instagram", href: "https://instagram.com/@duoworkhq", icon: "instagram" },
+  {
+    label: "Instagram",
+    href: "https://instagram.com/@duoworkhq",
+    icon: "instagram",
+  },
 ];
 
 export type FooterColumn = {
@@ -73,14 +81,15 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     links: [
       { label: "Privacy Policy", to: "/privacy" },
       { label: "Terms", to: "/terms" },
+      { label: "Capann's Privacy Policy", to: "/capann-privacy-policy" },
     ],
   },
   {
     heading: "Connect",
     links: [
-      { label: "LinkedIn", to: "https://linkedin.com/company/duowork"},
+      { label: "LinkedIn", to: "https://linkedin.com/company/duowork" },
       { label: "X / Twitter", to: "https://x.com/@duoworkhq" },
-      { label: "Instagram", to: "https://instagram.com/@duoworkhq"},
+      { label: "Instagram", to: "https://instagram.com/@duoworkhq" },
       { label: "Email", to: `mailto:${CONTACT.email}` },
     ],
   },

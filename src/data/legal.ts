@@ -7,7 +7,12 @@ import { CONTACT } from "./site";
  * reads this file for page metadata, so keep it free of browser imports.
  */
 
-export type LegalBlock = string | { list: string[] };
+export type LegalBlock =
+  | string
+  | { list: string[] }
+  | { subheading: string }
+  /** Label and value pairs, such as contact details. */
+  | { details: [label: string, value: string][] };
 
 export type LegalSection = {
   id: string;
@@ -21,8 +26,15 @@ export type LegalPageContent = {
   metaDescription: string;
   title: string;
   updated: string;
-  summaryHeading: string;
-  summary: string[];
+  /** Replaces "Last updated …" under the title, for a policy with its own wording. */
+  dateLine?: string;
+  /** The highlighted "short version" box. */
+  summaryHeading?: string;
+  summary?: string[];
+  /** Opening paragraphs, for a policy without a short version. */
+  intro?: string[];
+  /** Numbered by default, because the Terms cite their own section numbers. */
+  numbered?: boolean;
   sections: LegalSection[];
 };
 
