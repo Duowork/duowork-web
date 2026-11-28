@@ -19,7 +19,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: "Tools", to: "/tools" },
   // In progress — restore when the pages are ready.
   // { label: "About", to: "/about" },
-  { label: "Blog", to: "/blog" },
+  // { label: "Blog", to: "/blog" },
 ];
 
 export const CONTACT = {
