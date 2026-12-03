@@ -16,7 +16,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: "Home", to: "/" },
   { label: "Services", to: "/#services" },
   { label: "Work", to: "/work" },
-  { label: "Tools", to: "/tools" },
+  // { label: "Tools", to: "/tools" },
   // In progress — restore when the pages are ready.
   // { label: "About", to: "/about" },
   // { label: "Blog", to: "/blog" },
