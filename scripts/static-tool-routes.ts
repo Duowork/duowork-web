@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { CAPANN_PRIVACY } from "../src/data/capann-privacy.ts";
 import { LEGAL_PAGES } from "../src/data/legal.ts";
+import { PAGE_META } from "../src/data/page-meta.ts";
 import { SITE_ORIGIN, TOOLS, TOOLS_HOME, toolPath } from "../src/data/tools.ts";
 
 const escapeHtml = (value: string) =>
@@ -52,9 +53,11 @@ function pageHtml(html: string, title: string, description: string, path: string
 
 /**
  * GitHub Pages can only serve a deep link through 404.html, which answers with
- * a 404 status and the home page's metadata. Tools are found through search, and
- * legal pages get linked to directly, so each gets a real file with a 200 and its
- * own title and description. `x.html` is served at `/x` without a redirect.
+ * a 404 status and the home page's metadata. So every real page (Work, About,
+ * Blog, the tools and the legal pages) gets a file with a 200 and its own title
+ * and description. `x.html` is served at `/x` without a redirect, as long as no
+ * folder in public/ is also called `x`: then /x redirects to the folder instead.
+ * page-meta.test.ts guards against that.
  */
 export function staticToolRoutes(): Plugin {
   let outDir = "dist";
@@ -74,10 +77,15 @@ export function staticToolRoutes(): Plugin {
         writeFileSync(target, content);
       };
 
-      write(
-        "tools/index.html",
-        pageHtml(html, TOOLS_HOME.metaTitle, TOOLS_HOME.metaDescription, "/tools"),
-      );
+      for (const page of Object.values(PAGE_META)) {
+        write(`${page.path.slice(1)}.html`, pageHtml(html, page.title, page.description, page.path));
+      }
+
+      // Both spellings of the directory: tools.html for /tools, and
+      // tools/index.html for /tools/, which the tool pages' folder creates.
+      const toolsHome = pageHtml(html, TOOLS_HOME.metaTitle, TOOLS_HOME.metaDescription, "/tools");
+      write("tools.html", toolsHome);
+      write("tools/index.html", toolsHome);
 
       for (const page of [...LEGAL_PAGES, CAPANN_PRIVACY]) {
         write(

@@ -2,7 +2,7 @@
  * Case studies — the content behind the card grid and sheet on both Home
  * and Work. Every entry is a real Duowork project drawn from
  * `data/portfolio/portfolio.json`, with a genuine screenshot in
- * `/public/work`. The handoff is firm on this: credibility rests on the
+ * `/public/images/work`. The handoff is firm on this: credibility rests on the
  * screenshots being real, so an unfilled slot stays a visible placeholder
  * rather than borrowing stock.
  *
@@ -36,7 +36,7 @@ export const CASES: CaseStudy[] = [
     solution:
       "A subscription management platform across web, iOS, and Android — track every subscription, manage recurring payments, and see trends over time.",
     result: "Streamlined subscription management with clear insights",
-    image: "/work/portfolio-3-xtrackr.webp",
+    image: "/images/work/portfolio-3-xtrackr.webp",
     imageAlt: "XTrackr subscription management app",
     link: { href: "https://www.xtrackr.app", label: "Visit xtrackr.app" },
   },
@@ -49,7 +49,7 @@ export const CASES: CaseStudy[] = [
     solution:
       "An AI-powered, mobile-first tailoring web app that automates matching and recommends custom clothing for each shopper.",
     result: "Automated matching with personalized clothing recommendations",
-    image: "/work/portfolio-1-araafit.webp",
+    image: "/images/work/portfolio-1-araafit.webp",
     imageAlt: "Araafit AI tailoring web app",
     link: { href: "https://araafit.com", label: "Visit araafit.com" },
   },
@@ -62,7 +62,7 @@ export const CASES: CaseStudy[] = [
     solution:
       "An e-commerce intelligence suite for tracking market trends, monitoring competitor ads, and turning market insight into strategy.",
     result: "Predictive trend identification with actionable market insight",
-    image: "/work/portfolio-2-ecomspy.webp",
+    image: "/images/work/portfolio-2-ecomspy.webp",
     imageAlt: "Ecomspy e-commerce intelligence suite",
     link: { href: "https://goecomspy.com", label: "Visit goecomspy.com" },
   },
@@ -75,7 +75,7 @@ export const CASES: CaseStudy[] = [
     solution:
       "A bold, eccentric landing page that cements Sable & Grey's online presence — designed to be remembered.",
     result: "Memorable brand recall with a distinctive online presence",
-    image: "/work/portfolio-4-sg.webp",
+    image: "/images/work/portfolio-4-sg.webp",
     imageAlt: "Sable & Grey real estate landing page",
     link: { href: "https://sableandgreyrealestate.com", label: "Visit sableandgreyrealestate.com" },
   },
@@ -88,7 +88,7 @@ export const CASES: CaseStudy[] = [
     solution:
       "A comprehensive agency website presenting their services, brand visibility work, and audience communication in one place.",
     result: "Service clarity with wider audience reach",
-    image: "/work/portfolio-5-avatamedia.webp",
+    image: "/images/work/portfolio-5-avatamedia.webp",
     imageAlt: "AvataMedia marketing agency website",
     link: { href: "https://avatamedia.org", label: "Visit avatamedia.org" },
   },
@@ -101,7 +101,7 @@ export const CASES: CaseStudy[] = [
     solution:
       "A powerful HTTP client for making and managing network requests with ease — designed and engineered in-house at Duowork.",
     result: "Accelerated network request cycles for developers",
-    image: "/work/portfolio-6-fetchfully.webp",
+    image: "/images/work/portfolio-6-fetchfully.webp",
     imageAlt: "Fetchfully HTTP client",
     link: { href: "https://www.npmjs.com/package/fetchfully", label: "View Fetchfully on npm" },
   },

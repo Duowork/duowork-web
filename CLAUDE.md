@@ -209,8 +209,12 @@ directory only once its `live` flag is true and its route exists in `App.tsx`.
   several times too tall. Set both on the Text itself: use `pdf/Line.tsx` for
   body text in any PDF. A test reads each page of a long invoice for its footer.
 - **Static pages.** `scripts/static-tool-routes.ts` writes a real HTML file for
-  each live tool at build time, so direct visits return 200 with the tool's own
-  metadata rather than going through `404.html`.
+  every page at build time (Work, About, Blog, each live tool, the legal pages),
+  so direct visits return 200 with the page's own title rather than going through
+  `404.html`. Main-page titles live in `src/data/page-meta.ts`. **Never give a
+  folder in `public/` the same name as a page**: GitHub Pages then redirects the
+  page to the folder. That's why screenshots live in `public/images/work`, not
+  `public/work`; a test fails on any clash.
 - **Tax and payroll figures are never assumed.** Rates are entered by the user.
   Verify any preset against official guidance first, and show its effective date.
   The one preset so far, VAT at 7.5%, is `NIGERIA_VAT` in `data/tool-notes.ts`,
