@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Button from "./Button";
 import Icon from "./Icon";
 import IllustrativeBadge from "./IllustrativeBadge";
 import type { CaseStudy } from "../data/cases";
@@ -74,9 +75,11 @@ export default function CaseSheet({ study, onClose }: CaseSheetProps) {
 
       if (event.key !== "Tab" || !sheetRef.current) return;
 
+      // Only what's on screen: each layout hides one of the two close
+      // buttons, and a hidden first or last stop would let Tab escape.
       const focusable = Array.from(
         sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)
-      );
+      ).filter((element) => element.getClientRects().length > 0);
       if (focusable.length === 0) return;
 
       const first = focusable[0];
@@ -162,6 +165,20 @@ export default function CaseSheet({ study, onClose }: CaseSheetProps) {
             <h3 className="mt-5 font-title text-[clamp(28px,3.4vw,40px)] leading-[1.15] font-semibold tracking-[-0.01em]">
               {study.client}
             </h3>
+
+            {study.link && (
+              <Button
+                href={study.link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="white"
+                icon="arrowUpRight"
+                aria-label={`${study.link.label} (opens in a new tab)`}
+                className="mt-5 underline-offset-2 underline"
+              >
+                {study.link.label}
+              </Button>
+            )}
 
             <Passage label="Challenge" body={study.challenge} />
             <Passage label="Solution" body={study.solution} />
