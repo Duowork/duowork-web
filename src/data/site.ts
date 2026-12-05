@@ -16,19 +16,20 @@ export const NAV_LINKS: NavLink[] = [
   { label: "Home", to: "/" },
   { label: "Services", to: "/#services" },
   { label: "Work", to: "/work" },
+  // { label: "Tools", to: "/tools" },
   // In progress — restore when the pages are ready.
   // { label: "About", to: "/about" },
   // { label: "Blog", to: "/blog" },
 ];
 
 export const CONTACT = {
-  email: "hello@duowork.com",
+  email: "hello@duowork.tech",
   phone: "+234 704 295 6599",
   // WhatsApp only — this line does not take voice calls, so it links to
   // wa.me rather than tel: to avoid sending people to a dead dial.
   phoneHref: "https://wa.me/2347042956599",
   phoneNote: "WhatsApp only",
-  location: "Lagos, Nigeria — we reply within one business day.",
+  location: "Abuja, Nigeria. We reply within one business day.",
 };
 
 export type SocialLink = {
@@ -39,9 +40,17 @@ export type SocialLink = {
 
 // TODO: replace the "#" placeholders with real profile URLs.
 export const SOCIALS: SocialLink[] = [
-  { label: "LinkedIn", href: "https://linkedin.com/company/duowork", icon: "linkedin" },
+  {
+    label: "LinkedIn",
+    href: "https://linkedin.com/company/duowork",
+    icon: "linkedin",
+  },
   { label: "X / Twitter", href: "https://x.com/@duoworkhq", icon: "x" },
-  { label: "Instagram", href: "https://instagram.com/@duoworkhq", icon: "instagram" },
+  {
+    label: "Instagram",
+    href: "https://instagram.com/@duoworkhq",
+    icon: "instagram",
+  },
 ];
 
 export type FooterColumn = {
@@ -69,18 +78,18 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   },
   {
     heading: "Legal",
-    // TODO: neither page exists yet — see Known Gaps in the handoff.
     links: [
       { label: "Privacy Policy", to: "/privacy" },
       { label: "Terms", to: "/terms" },
+      { label: "Capann's Privacy Policy", to: "/capann-privacy-policy" },
     ],
   },
   {
     heading: "Connect",
     links: [
-      { label: "LinkedIn", to: "https://linkedin.com/company/duowork"},
+      { label: "LinkedIn", to: "https://linkedin.com/company/duowork" },
       { label: "X / Twitter", to: "https://x.com/@duoworkhq" },
-      { label: "Instagram", to: "https://instagram.com/@duoworkhq"},
+      { label: "Instagram", to: "https://instagram.com/@duoworkhq" },
       { label: "Email", to: `mailto:${CONTACT.email}` },
     ],
   },

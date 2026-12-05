@@ -4,8 +4,9 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-The Duowork marketing website — a four-page static React SPA whose job is to
-establish credibility and drive discovery-call bookings. Duowork is a Nigerian
+The Duowork marketing website — a static React SPA whose job is to establish
+credibility and drive discovery-call bookings. It also hosts Duowork Tools, free
+business utilities under `/tools` (see below). Duowork is a Nigerian
 software studio building custom platforms, internal tools, and enterprise
 integrations.
 
@@ -18,8 +19,9 @@ Pages: **Home** (`/`), **Work** (`/work`), **About** (`/about`), **Blog**
 npm run dev      # Vite dev server
 npm run build    # tsc -b && vite build
 npm run lint     # eslint (must pass clean — CI-equivalent gate)
+npm test         # vitest: tool calculations, PDFs and user journeys
 npm run preview  # serve the production build
-npm run deploy   # publish dist/ to gh-pages
+npm run deploy   # build, then publish dist/ to gh-pages (writes CNAME and .nojekyll)
 ```
 
 Run `npm run lint` and `npm run build` before considering a change done. Two
@@ -32,6 +34,12 @@ synchronously in an effect body; do it in the event handler instead).
 
 React 19 · TypeScript · Vite 8 · React Router 7 · Tailwind CSS v4 ·
 react-hook-form · Fetchfully (HTTP client). Deployed to GitHub Pages.
+
+The custom domain, `duowork.tech`, is written on every publish by gh-pages'
+`--cname` flag, in both `npm run deploy` and `.github/workflows/deploy.yml`.
+Each publish replaces the whole `gh-pages` branch, so without the flag a build
+that lacked `public/CNAME` would silently drop the domain. If the domain ever
+changes, update all three places.
 
 ## The design handoff is the source of truth
 
@@ -67,6 +75,8 @@ src/
     cases.ts     The five case studies
     home.ts      Home section content + contact form select options
     about.ts     Story, mission, vision, values
+    legal.ts     Privacy Policy and Terms
+    tools.ts     Duowork Tools registry, copy and page metadata
     blog.ts      Filters, featured post, post list
   components/    Shared UI used across pages
   hooks/         useReveal (one shared IntersectionObserver)
@@ -151,6 +161,86 @@ The case-study bottom sheet (`components/CaseSheet.tsx`) is the sensitive one:
 Form controls remove the default outline, so the **volt focus border on
 `.dw-field` is the only focus indicator**. Never remove both.
 
+## Duowork Tools
+
+Ten small utilities under `/tools`, built in phases on `duo-2.0-features`.
+**`DUOWORK-TOOLS.md` is the tracker and the brief: read its status section before
+working on a tool, and update it whenever a phase or tool changes state.** Don't
+merge this work to `main` without Romeo's say-so; launch is on hold (see below). The file is
+gitignored, so treat it as a local reference and don't assume a fresh clone has it.
+
+Everything runs in the browser; no tool sends what's typed to a server. `src/data/tools.ts` is the registry. A tool is linked from the
+directory only once its `live` flag is true and its route exists in `App.tsx`.
+
+- **Logic is separate from UI.** `src/lib/tools/` holds pure calculation and
+  view-building code with tests beside it. Money is integer minor units, with
+  BigInt for multiplication. Never do money arithmetic with floats.
+- **Icons are Phosphor** (`@phosphor-icons/react`) in tools code. The rest of the
+  site still uses `components/Icon`.
+- **The work area is carbon** (`components/tools/Workbench.tsx`), which is why
+  tool forms can use `.dw-field` as is. Keep form panels off grey: the two
+  background rule applies here too.
+- **Preview and PDF share one view model.** `DocumentPaper` and `DocumentPdf`
+  (likewise `ReceiptPaper` and `ReceiptPdf`) both render the output of
+  `buildDocumentView`. A layout change has to be made in both.
+- **PDF type is IBM Plex Sans, never Poppins.** Poppins has no ₦ glyph, and a PDF
+  drops missing glyphs silently. Plex lacks Yoruba's Ṣ and Hausa's hooked letters,
+  so `NotoSansNigerian-*.ttf` (a subset of Noto Sans) supplies them per letter.
+  `pdf/safe-text.ts` removes anything the fonts can't draw and the page tells the
+  visitor; a test checks that list against the font files.
+- **Every output is signed, bottom right**, with the Duowork lockup by default or
+  the visitor's own logo if they add one under "Brand the printout (optional)".
+  Use `PrintoutMark` on screen and in print, and `PdfMark` in PDFs (the footer of
+  every page); never `DuoworkLockup` or `PdfLockup` directly. The logo comes from
+  `useBrandLogo()`, one session key shared by every tool in the tab, so read it
+  once per page and pass it down. The lockup draws from `lib/tools/lockup.ts`,
+  outlined so no font is needed; the file is
+  `public/duowork-lockup-horizontal-on-light.svg`. The reminder tool has no
+  printout, so it keeps Duowork's mark and no field. QR image downloads aren't signed.
+- **Number fields group thousands as you type.** Any `TextField` with
+  `inputMode="decimal"` does it (2000 becomes 2,000), keeping the cursor in place
+  and treating a deleted comma as a deleted digit. Use that for every amount,
+  quantity, rate or count; phone numbers stay `type="tel"` and unformatted. The
+  logic is `lib/tools/number-input.ts`; don't restore the cursor asynchronously,
+  as that races the next keystroke and misplaces digits.
+- **react-pdf line height is fragile.** Never set `lineHeight` on a `Page` or a
+  `View`. On a page it silently stops `render`-prop text (the page numbers) from
+  drawing, and when a Text inherits it without its own `fontSize` it comes out
+  several times too tall. Set both on the Text itself: use `pdf/Line.tsx` for
+  body text in any PDF. A test reads each page of a long invoice for its footer.
+- **Static pages.** `scripts/static-tool-routes.ts` writes a real HTML file for
+  every page at build time (Work, About, Blog, each live tool, the legal pages),
+  so direct visits return 200 with the page's own title rather than going through
+  `404.html`. Main-page titles live in `src/data/page-meta.ts`. **Never give a
+  folder in `public/` the same name as a page**: GitHub Pages then redirects the
+  page to the folder. That's why screenshots live in `public/images/work`, not
+  `public/work`; a test fails on any clash.
+- **Tax and payroll figures are never assumed.** Rates are entered by the user.
+  Verify any preset against official guidance first, and show its effective date.
+  The one preset so far, VAT at 7.5%, is `NIGERIA_VAT` in `data/tool-notes.ts`,
+  with its source in the comment above it.
+- **Two kinds of work area.** Generators pass `mode` to `Workbench` and get an
+  Edit/Preview switch on phones; calculators leave it out and stack instead.
+  `ToolActions` takes one `primary` action plus `secondary` ones.
+- **Payslip details are never stored**, not even in session storage: its editor
+  uses plain `useState`, unlike the other tools' `useDraft`. Keep it that way.
+  Wi-Fi passwords in the QR tool are stripped before saving for the same reason.
+- **Shared link helpers** (`normaliseUrl`, `whatsappDigits`, `dialNumber`) live
+  in `lib/tools/links.ts`, so tools that build links don't load the QR library.
+- **QR codes** must stay UTF-8: `lib/tools/qr.ts` overrides the library's
+  byte encoding, which would otherwise corrupt ₦. Tests decode every code type
+  with `jsqr`. Colour options stay dark on light with a contrast of at least 7:1.
+
+## Privacy and Terms
+
+`/privacy` and `/terms` render `src/data/legal.ts` through `components/LegalPage`.
+They describe what the site really does: no cookies or analytics, tool data stays
+in the browser, and form data goes through Netlify. **Adding analytics, a live
+newsletter, a form or a provider makes them untrue, so update `legal.ts` in the
+same change.** The Terms cite their own section numbers, so a test pins those; if
+sections move, fix the wording too. The text still needs legal review before
+launch (tracked in `DUOWORK-TOOLS.md`).
+
 ## Placeholder and illustrative content
 
 The site is not yet carrying real proof, and that is tracked in the data rather
@@ -172,19 +262,16 @@ with real, verifiable content.**
 
 Carried over from the handoff, still open:
 
-1. The hero video files (`public/hero-city.mp4`, optionally `.webm`) are not in
-   the repo yet — see `HERO_VIDEO` in `src/data/home.ts` for the encode command.
-   Until they land the hero shows carbon plus its scrim, which looks deliberate
-   but is not the intended design
-2. Newsletter signup is not wired to any provider — it only acknowledges locally
-3. No blog post detail pages; cards without an `href` render as plain cards
-4. Social links are `#` placeholders (the phone number is now real: +234 704
+1. Newsletter signup is not wired to any provider — it only acknowledges locally
+2. No blog post detail pages; cards without an `href` render as plain cards
+3. Social links are `#` placeholders (the phone number is now real: +234 704
    295 6599, WhatsApp only — it links to `wa.me`, never `tel:`)
-5. No `/privacy` or `/terms` pages — the footer links 404
-6. No services detail pages
-7. `og:image` points at `metaimage.jpeg`; a real 1200×630 PNG is still needed
-8. Case-study results and testimonial names are illustrative (see above)
-9. Real-device testing not done. Emulated coverage (Chrome DevTools Protocol,
+4. No services detail pages
+5. Link previews (`og:image`, `twitter:image` in `index.html`) use the square
+   app icon, `public/duowork-appicon-512.png`. A wide 1200×630 card would show
+   larger on LinkedIn, Facebook and X if one is made later
+6. Case-study results and testimonial names are illustrative (see above)
+7. Real-device testing not done. Emulated coverage (Chrome DevTools Protocol,
    2026-09-20) is clean: no horizontal overflow or clipped elements on any page
    at 320–1920 portrait or 568–926 landscape, and no non-inline control under
    44px. Real iOS/Android hardware is still untested

@@ -1,6 +1,6 @@
 # Duowork — Marketing Website
 
-The marketing site for [Duowork](https://www.duowork.tech), a Nigerian software
+The marketing site for [Duowork](https://duowork.tech), a Nigerian software
 studio building custom platforms, internal tools, and enterprise integrations.
 
 The site's job is to establish credibility and drive discovery-call bookings.

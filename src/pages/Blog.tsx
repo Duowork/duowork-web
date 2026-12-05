@@ -15,6 +15,8 @@ import {
   type BlogFilter,
   type Post,
 } from "../data/blog";
+import { PAGE_META } from "../data/page-meta";
+import { useDocumentMeta } from "../hooks/useDocumentMeta";
 
 function PostCard({ post, delay }: { post: Post; delay: number }) {
   const card = (
@@ -48,6 +50,7 @@ function PostCard({ post, delay }: { post: Post; delay: number }) {
 }
 
 export default function Blog() {
+  useDocumentMeta(PAGE_META.blog.title, PAGE_META.blog.description, PAGE_META.blog.path);
   const [filter, setFilter] = useState<BlogFilter>("All");
 
   const matches = (post: Post) => filter === "All" || post.category === filter;

@@ -5,8 +5,11 @@ import Button from "../components/Button";
 import CaseGrid from "../components/CaseGrid";
 import { rise } from "../lib/motion";
 import { CASES } from "../data/cases";
+import { PAGE_META } from "../data/page-meta";
+import { useDocumentMeta } from "../hooks/useDocumentMeta";
 
 export default function Work() {
+  useDocumentMeta(PAGE_META.work.title, PAGE_META.work.description, PAGE_META.work.path);
   return (
     <>
       <section className="bg-white pt-[clamp(140px,20vw,200px)] pb-[clamp(48px,7vw,80px)]">
@@ -27,8 +30,8 @@ export default function Work() {
             style={rise(160)}
           >
             Custom platforms, internal tools, and integrations built for teams
-            across events, e-commerce, real estate, media, and developer
-            tools. Tap any project for the full challenge, solution, and
+            across subscriptions, e-commerce, real estate, media, and
+            developer tools. Tap any project for the full challenge, solution, and
             result.
           </p>
         </Container>

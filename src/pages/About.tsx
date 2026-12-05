@@ -11,8 +11,11 @@ import {
   CLOSING_QUOTE,
 } from "../data/about";
 import { TAGLINE } from "../data/site";
+import { PAGE_META } from "../data/page-meta";
+import { useDocumentMeta } from "../hooks/useDocumentMeta";
 
 export default function About() {
+  useDocumentMeta(PAGE_META.about.title, PAGE_META.about.description, PAGE_META.about.path);
   return (
     <>
       <section className="bg-white pt-[clamp(140px,20vw,200px)] pb-[clamp(56px,8vw,96px)]">
