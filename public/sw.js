@@ -13,9 +13,8 @@ const STATIC_ASSETS = [
   "/",
   "/manifest.webmanifest",
   "/favicon.ico",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/logo.png",
+  "/duowork-appicon-192.png",
+  "/duowork-appicon-512.png",
   "/team.webp",
 ];
 

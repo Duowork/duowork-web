@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -42,6 +42,38 @@ describe("page addresses", () => {
     for (const study of CASES) {
       if (study.image) expect(existsSync(`public${study.image}`), study.image).toBe(true);
     }
+  });
+});
+
+describe("link previews", () => {
+  it("point at an image that exists, from the domain itself", () => {
+    const html = readFileSync("index.html", "utf8");
+    const images = [...html.matchAll(/(?:og|twitter):image"\s+content="([^"]+)"/g)].map((match) => match[1]);
+    expect(images).toHaveLength(2);
+    for (const url of images) {
+      expect(url).toMatch(/^https:\/\/duowork\.tech\//);
+      expect(existsSync(`public${new URL(url).pathname}`), url).toBe(true);
+    }
+  });
+});
+
+describe("icons", () => {
+  it("all exist, wherever the page or the app manifest refers to them", () => {
+    const html = readFileSync("index.html", "utf8");
+    const fromHtml = [...html.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    const manifest = JSON.parse(readFileSync("public/manifest.webmanifest", "utf8"));
+    const fromManifest = [
+      ...manifest.icons,
+      ...manifest.shortcuts.flatMap((shortcut: { icons: { src: string }[] }) => shortcut.icons),
+    ].map((icon: { src: string }) => icon.src);
+
+    expect(fromHtml.length).toBeGreaterThan(0);
+    for (const path of [...fromHtml, ...fromManifest]) {
+      expect(existsSync(`public${path}`), path).toBe(true);
+    }
+    expect(manifest.icons.some((icon: { purpose: string }) => icon.purpose === "maskable")).toBe(true);
   });
 });
 

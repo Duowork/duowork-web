@@ -267,7 +267,9 @@ Carried over from the handoff, still open:
 3. Social links are `#` placeholders (the phone number is now real: +234 704
    295 6599, WhatsApp only — it links to `wa.me`, never `tel:`)
 4. No services detail pages
-5. `og:image` points at `metaimage.jpeg`; a real 1200×630 PNG is still needed
+5. Link previews (`og:image`, `twitter:image` in `index.html`) use the square
+   app icon, `public/duowork-appicon-512.png`. A wide 1200×630 card would show
+   larger on LinkedIn, Facebook and X if one is made later
 6. Case-study results and testimonial names are illustrative (see above)
 7. Real-device testing not done. Emulated coverage (Chrome DevTools Protocol,
    2026-09-20) is clean: no horizontal overflow or clipped elements on any page
