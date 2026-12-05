@@ -10,6 +10,7 @@ import { CAPANN_PRIVACY } from "./capann-privacy";
 import { CASES } from "./cases";
 import { LEGAL_PAGES } from "./legal";
 import { PAGE_META } from "./page-meta";
+import { SITE_ORIGIN } from "./tools";
 
 beforeAll(() => {
   // jsdom has no IntersectionObserver, which <Reveal> relies on.
@@ -54,6 +55,19 @@ describe("link previews", () => {
       expect(url).toMatch(/^https:\/\/duowork\.tech\//);
       expect(existsSync(`public${new URL(url).pathname}`), url).toBe(true);
     }
+  });
+});
+
+describe("site address", () => {
+  it("matches the domain GitHub Pages serves, so canonicals never point at a redirect", () => {
+    // public/CNAME is the domain the site is served from; www redirects to it.
+    const domain = readFileSync("public/CNAME", "utf8").trim();
+    expect(SITE_ORIGIN).toBe(`https://${domain}`);
+
+    const html = readFileSync("index.html", "utf8");
+    expect(html).toContain(`<link rel="canonical" href="${SITE_ORIGIN}/" />`);
+    expect(html).toContain(`<meta property="og:url" content="${SITE_ORIGIN}/" />`);
+    expect(html).not.toContain(`www.${domain}`);
   });
 });
 

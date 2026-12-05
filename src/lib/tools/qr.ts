@@ -102,7 +102,7 @@ export const forgetWifiPassword = (draft: QrDraft): QrDraft => ({
   wifiPassword: "",
 });
 
-export const SAMPLE_QR_URL = "https://www.duowork.tech/tools";
+export const SAMPLE_QR_URL = "https://duowork.tech/tools";
 
 const hasText = (value: string) => value.trim() !== "";
 

@@ -37,7 +37,7 @@ export const createUtmDraft = (): UtmDraft => ({
 });
 
 export const SAMPLE_UTM: UtmDraft = {
-  url: "https://www.duowork.tech/tools",
+  url: "https://duowork.tech/tools",
   source: "instagram",
   medium: "social",
   campaign: "december_sale",

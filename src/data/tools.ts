@@ -331,7 +331,7 @@ export const TOOLS_HOME = {
 export const DRAFT_NOTICE =
   "Your details stay in this browser tab and aren't sent to us. Closing the tab clears them, so download anything you want to keep.";
 
-export const SITE_ORIGIN = "https://www.duowork.tech";
+export const SITE_ORIGIN = "https://duowork.tech";
 
 /** index.html's own metadata, for leaving a tool page. A test keeps them equal. */
 export const SITE_META = {

@@ -196,7 +196,7 @@ describe("QR code generator", () => {
     const user = userEvent.setup();
     renderPage(<QrCodeGenerator />);
 
-    expect(screen.getByRole("img", { name: /QR code\. Opens https:\/\/www\.duowork\.tech/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /QR code\. Opens https:\/\/duowork\.tech/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Wi-Fi" }));
     await user.type(screen.getByLabelText("Network name"), "Shop Guest");
